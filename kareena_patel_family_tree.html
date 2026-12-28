@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kareena Patel Family Tree</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            display: ['Bricolage Grotesque', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --line: #94a3b8;
+      --accent: #1e293b;
+      --accent-fg: #ffffff;
+      --accent-soft: #e2e8f0;
+      /* Branch colors */
+      --b-immediate: #e11d48;
+      --b-ansuya: #d97706;
+      --b-dinesh: #059669;
+      --b-annamma: #2563eb;
+      --b-cherian: #7c3aed;
+      --b-graceamma: #9333ea;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --line: #475569;
+        --accent: #f1f5f9;
+        --accent-fg: #0f172a;
+        --accent-soft: #1e293b;
+        --b-immediate: #fb7185;
+        --b-ansuya: #fbbf24;
+        --b-dinesh: #34d399;
+        --b-annamma: #60a5fa;
+        --b-cherian: #a78bfa;
+        --b-graceamma: #c084fc;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+    }
+    .font-display { font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; }
+
+    /* Colored left accent bar for cards */
+    button.b-card-bar {
+      border-left-width: 4px !important;
+      border-left-style: solid !important;
+    }
+    button.b-card-bar[data-branch="immediate"] { border-left-color: var(--b-immediate) !important; }
+    button.b-card-bar[data-branch="ansuya"]    { border-left-color: var(--b-ansuya) !important; }
+    button.b-card-bar[data-branch="dinesh"]    { border-left-color: var(--b-dinesh) !important; }
+    button.b-card-bar[data-branch="annamma"]   { border-left-color: var(--b-annamma) !important; }
+    button.b-card-bar[data-branch="cherian"]   { border-left-color: var(--b-cherian) !important; }
+    button.b-card-bar[data-branch="graceamma"] { border-left-color: var(--b-graceamma) !important; }
+
+    .card-selected {
+      background: var(--accent-soft) !important;
+      box-shadow: 0 0 0 2px var(--accent) inset;
+    }
+
+    /* App-style underline tabs */
+    .tab-btn {
+      position: relative;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn[aria-selected="true"] { color: var(--fg); }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .branch-tab {
+      position: relative;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 0.5rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .branch-tab:hover { background: var(--surface-2); color: var(--fg); }
+    .branch-tab[data-active="true"] {
+      background: var(--surface-2);
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .branch-swatch {
+      width: 3px;
+      height: 14px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* Tree viewport */
+    .viewport {
+      overflow: auto;
+      max-height: 70vh;
+      min-height: 360px;
+      background-color: var(--surface);
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+    }
+    .viewport.grabbing { cursor: grabbing; user-select: none; }
+    .sizer { position: relative; }
+    .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .lines { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .lines path { fill: none; stroke: var(--line); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .lines path.cross { stroke-dasharray: 5 4; opacity: 0.7; }
+    .lines path.hl-bg { stroke: var(--surface); stroke-width: 6; }
+    .lines path.hl-main { stroke: var(--accent); stroke-width: 3; }
+    .lines circle { fill: var(--line); }
+
+    .tree-card {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6px 10px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--fg);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+    .tree-card:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); }
+    .tree-card.dim { opacity: 0.35; }
+    .tree-card.ph { border-style: dashed; color: var(--muted); font-style: italic; }
+
+    /* Subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- App Shell -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Tree Logo SVG -->
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
+             style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22v-6" />
+            <path d="M12 16l-5-4" />
+            <path d="M12 16l5-4" />
+            <circle cx="12" cy="5" r="3" />
+            <circle cx="5.5" cy="10.5" r="2.5" />
+            <circle cx="18.5" cy="10.5" r="2.5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-xl sm:text-2xl leading-tight tracking-tight truncate">
+            Kareena Patel Family Tree
+          </h1>
+          <p id="meta-count" class="text-xs sm:text-sm truncate" style="color: var(--muted);"></p>
+        </div>
+      </div>
+
+      <!-- History + Reset -->
+      <div class="flex items-center gap-2">
+        <button id="btn-back" type="button" title="Back" disabled
+                class="p-2 rounded-lg border text-sm disabled:opacity-35 transition-opacity"
+                style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btn-forward" type="button" title="Forward" disabled
+                class="p-2 rounded-lg border text-sm disabled:opacity-35 transition-opacity"
+                style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button id="btn-reset" type="button"
+                class="px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+                style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+          Reset to Kareena
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Tabs -->
+    <div class="border-b flex items-center justify-between gap-2 overflow-x-auto no-scrollbar"
+         style="border-color: var(--border);">
+      <nav class="flex items-center gap-1" role="tablist" aria-label="View modes">
+        <button id="mode-circle" type="button" role="tab" aria-selected="true" class="tab-btn inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          Circle View
+        </button>
+        <button id="mode-tree" type="button" role="tab" aria-selected="false" class="tab-btn inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg>
+          Tree Chart
+        </button>
+        <button id="mode-pathfinder" type="button" role="tab" aria-selected="false" class="tab-btn inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M6 15.5V12h12v3.5M12 8.5V12"/></svg>
+          Pathfinder
+        </button>
+      </nav>
+    </div>
+
+    <!-- Workspace Grid: Main View + Single Selected Detail Panel -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
+
+      <!-- Left Main Column -->
+      <main class="min-w-0 flex flex-col gap-3">
+
+        <!-- Branch Jump Strip (shared across Circle & Tree) -->
+        <div id="branch-strip" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" class="branch-tab" data-jump-branch="immediate" data-focus="kareena" data-tree="immediate">
+            <span class="branch-swatch" style="background: var(--b-immediate);"></span>Immediate
+          </button>
+          <button type="button" class="branch-tab" data-jump-branch="ansuya" data-focus="ansuya" data-tree="patel">
+            <span class="branch-swatch" style="background: var(--b-ansuya);"></span>Patel · Ansuya
+          </button>
+          <button type="button" class="branch-tab" data-jump-branch="dinesh" data-focus="dinesh" data-tree="patel">
+            <span class="branch-swatch" style="background: var(--b-dinesh);"></span>Patel · Dinesh
+          </button>
+          <button type="button" class="branch-tab" data-jump-branch="annamma" data-focus="annamma" data-tree="chacko">
+            <span class="branch-swatch" style="background: var(--b-annamma);"></span>Chacko · Annamma
+          </button>
+          <button type="button" class="branch-tab" data-jump-branch="cherian" data-focus="chackoC" data-tree="chacko">
+            <span class="branch-swatch" style="background: var(--b-cherian);"></span>Chacko · Cherian
+          </button>
+          <button type="button" class="branch-tab" data-jump-branch="graceamma" data-focus="graceamma" data-tree="chacko">
+            <span class="branch-swatch" style="background: var(--b-graceamma);"></span>Graceamma
+          </button>
+        </div>
+
+        <!-- VIEW 1: CIRCLE VIEW -->
+        <section id="view-circle" class="rounded-2xl border p-4 sm:p-5 flex flex-col gap-5"
+                 style="background: var(--surface); border-color: var(--border);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm" style="color: var(--muted);">
+              Centered on <strong id="circle-focus-label" style="color: var(--fg);">Kareena Patel</strong>. Click anyone to inspect them on the right.
+            </p>
+            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none px-2.5 py-1.5 rounded-lg border"
+                   style="border-color: var(--border); background: var(--surface-2); color: var(--fg);">
+              <input id="toggle-removed" type="checkbox" class="rounded accent-slate-700" />
+              Show removed &amp; by marriage
+            </label>
+          </div>
+          <div id="circle-content" class="flex flex-col gap-5"></div>
+        </section>
+
+        <!-- VIEW 2: TREE CHART -->
+        <section id="view-tree" hidden class="rounded-2xl border overflow-hidden flex flex-col"
+                 style="background: var(--surface); border-color: var(--border);">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-b"
+               style="border-color: var(--border); background: var(--surface-2);">
+            <div class="inline-flex rounded-lg p-0.5 border" style="background: var(--surface); border-color: var(--border);">
+              <button type="button" id="tv-lineage" class="px-2.5 py-1 text-xs font-semibold rounded-md">Lineage</button>
+              <button type="button" id="tv-family" class="px-2.5 py-1 text-xs font-semibold rounded-md">Immediate</button>
+              <button type="button" id="tv-all" class="px-2.5 py-1 text-xs font-semibold rounded-md">Everyone</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="z-out" class="px-2.5 py-1 text-xs font-semibold rounded-md border" style="background: var(--surface); border-color: var(--border);">&minus;</button>
+              <span id="z-label" class="text-xs font-medium tabular-nums w-11 text-center" style="color: var(--muted);">100%</span>
+              <button type="button" id="z-in" class="px-2.5 py-1 text-xs font-semibold rounded-md border" style="background: var(--surface); border-color: var(--border);">+</button>
+              <button type="button" id="z-fit" class="px-2.5 py-1 text-xs font-semibold rounded-md border" style="background: var(--surface); border-color: var(--border);">Fit</button>
+            </div>
+          </div>
+          <div id="tree-viewport" class="viewport">
+            <div id="tree-sizer" class="sizer">
+              <div id="tree-stage" class="stage"></div>
+            </div>
+          </div>
+          <div class="px-3 py-2 text-xs flex flex-wrap gap-x-4 gap-y-1 border-t"
+               style="border-color: var(--border); color: var(--muted);">
+            <span>Drag or scroll to pan.</span>
+            <span>Dashed lines connect shared branches across families.</span>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PATHFINDER -->
+        <section id="view-pathfinder" hidden class="rounded-2xl border p-4 sm:p-6 flex flex-col gap-5"
+                 style="background: var(--surface); border-color: var(--border);">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 items-end">
+            <div>
+              <label for="pf-a" class="block text-xs font-semibold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Person A</label>
+              <select id="pf-a" class="w-full px-3 py-2.5 rounded-xl border text-sm font-medium"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--fg);"></select>
+            </div>
+            <button id="pf-swap" type="button" title="Swap"
+                    class="px-3 py-2.5 rounded-xl border text-sm font-medium justify-self-center sm:mb-0 hover:opacity-80"
+                    style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+              &#8646; Swap
+            </button>
+            <div>
+              <label for="pf-b" class="block text-xs font-semibold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Person B</label>
+              <select id="pf-b" class="w-full px-3 py-2.5 rounded-xl border text-sm font-medium"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--fg);"></select>
+            </div>
+          </div>
+          <div id="pf-result" class="rounded-xl border p-4 sm:p-6 min-h-[240px] flex flex-col items-center justify-center"
+               style="background: var(--bg); border-color: var(--border);"></div>
+        </section>
+      </main>
+
+      <!-- Single Right-Hand Selected Person Panel -->
+      <aside id="detail-panel" class="rounded-2xl border p-4 sm:p-5 lg:sticky lg:top-4 flex flex-col gap-4"
+             style="background: var(--surface); border-color: var(--border);">
+        <!-- Search Combobox -->
+        <div class="relative">
+          <label for="person-search" class="sr-only">Jump to someone else</label>
+          <input id="person-search" type="text" autocomplete="off" placeholder="Jump to someone else…"
+                 class="w-full pl-9 pr-3 py-2 rounded-xl border text-sm"
+                 style="background: var(--surface-2); border-color: var(--border); color: var(--fg);" />
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
+               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <ul id="search-results" hidden
+              class="absolute z-30 left-0 right-0 mt-1 rounded-xl border shadow-lg max-h-64 overflow-y-auto p-1"
+              style="background: var(--surface); border-color: var(--border);"></ul>
+        </div>
+
+        <div id="panel-body" class="flex flex-col gap-4"></div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. FAMILY DATA (PEOPLE)
+   Note: Anita Patel (Nikhil's mom)'s family is intentionally excluded.
+============================================================================ */
+const PEOPLE = {
+  // Patel - Ansuya's ancestors & siblings
+  jadav:    { name: "Jadavbhai Patel", branch: "ansuya" },
+  narottam: { name: "Narottamdasbhai Patel", branch: "ansuya" },
+  hetta:    { name: "Hettaben Patel", branch: "ansuya" },
+  mathur:   { name: "Mathurbhai Patel", branch: "ansuya" },
+  maniben:  { name: "Maniben Patel", branch: "ansuya" },
+  ranchhod: { name: "Ranchhod Patel", branch: "ansuya" },
+
+  ansuya:   { name: "Ansuya Patel", born: "1946-11-26", branch: "ansuya" },
+  dinesh:   { name: "Dinesh Patel", born: "1940-04-13", branch: "dinesh", note: "Full name Dineshchandra. Passed away at age 72." },
+  saroj:    { name: "Sarojben Patel", branch: "ansuya" },
+  pravin:   { name: "Pravinbhai Patel", branch: "ansuya" },
+  savita:   { name: "Savitaben Patel", branch: "ansuya" },
+  dahya:    { name: "Dahyabhai Patel", branch: "ansuya" },
+  kashi:    { name: "Kashiben Patel", branch: "ansuya" },
+  chhota:   { name: "Chhotabhai Patel", branch: "ansuya" },
+  lila:     { name: "Lilaben Patel", branch: "ansuya" },
+  manu:     { name: "Manubhai Patel", branch: "ansuya" },
+
+  rajesh1:  { name: "Rajesh Patel", born: "1970-01-02", branch: "immediate" },
+  anitaP:   { name: "Anita Patel", born: "1971-05-07", branch: "immediate", note: "Her extended family is excluded from this tree." },
+  nayan:    { name: "Nayan Patel", born: "1968-06-10", branch: "immediate" },
+  anita:    { name: "Anita (Chacko) Patel", born: "1969-11-30", branch: "immediate" },
+  amit:     { name: "Amit Patel", born: "1979-10-06", branch: "immediate" },
+  deepali:  { name: "Deepali Brahmbatt-Patel", branch: "immediate" },
+
+  ashit:    { name: "Ashit Patel", branch: "ansuya" },
+  binal:    { name: "Binal Patel", branch: "ansuya" },
+  rajesh2:  { name: "Rajesh P. Patel", branch: "ansuya" },
+  hiral:    { name: "Hiral Patel", branch: "ansuya" },
+  mina:     { name: "Mina", branch: "ansuya" },
+  expired:  { name: "?", ph: true, branch: "ansuya" },
+  vasant:   { name: "Vasant", branch: "ansuya" },
+  kokila:   { name: "Kokila", branch: "ansuya" },
+  suresh:   { name: "Suresh", branch: "ansuya" },
+  kanu:     { name: "Kanu", branch: "ansuya" },
+  jagdish:  { name: "Jagdish", branch: "ansuya" },
+  wife:     { name: "?", ph: true, branch: "ansuya" },
+  falguni:  { name: "Falguni Patel", branch: "ansuya" },
+  nikhil2:  { name: "Nikhil Patel", branch: "ansuya" },
+  deepak:   { name: "Deepak Patel", branch: "ansuya" },
+  neha:     { name: "Neha Patel", branch: "ansuya" },
+
+  nikhil1:  { name: "Nikhil Patel", branch: "immediate" },
+  sanam:    { name: "Sanam Patel", branch: "immediate" },
+  sonia:    { name: "Sonia Patel", born: "2000", branch: "immediate" },
+  kareena:  { name: "Kareena Patel", born: "2001-11", branch: "immediate" },
+  krishan:  { name: "Krishan Patel", branch: "immediate" },
+  aryana:   { name: "Aryanna Patel", branch: "immediate", note: "Also spelled Aryana." },
+  aryan:    { name: "Aryan Patel", branch: "ansuya" },
+  ayush:    { name: "Ayush Patel", branch: "ansuya" },
+  ruhi:     { name: "Ruhi Patel", branch: "ansuya" },
+  rahul:    { name: "Rahul Patel", branch: "ansuya" },
+  yogesh:   { name: "Yogesh", branch: "ansuya" },
+  son:      { name: "?", ph: true, branch: "ansuya" },
+  mira:     { name: "Mira Patel", branch: "ansuya" },
+  hemansu:  { name: "Hemansu Patel", branch: "ansuya" },
+  shiv:     { name: "Shiv Patel", branch: "ansuya" },
+
+  // Patel - Dinesh's side (Lallubhai & Vasthabhai lines from PDF)
+  vasthabhai:    { name: "Vasthabhai Patel", branch: "dinesh" },
+  fatherVardha:  { name: "Father of Vardha", ph: true, branch: "dinesh" },
+  vardha:        { name: "Vardha Patel", branch: "dinesh" },
+  motherLallubhai: { name: "Mother of Lallubhai", ph: true, branch: "dinesh" },
+  lallubhai:     { name: "Lallubhai Patel", branch: "dinesh" },
+  kankuba:       { name: "Kankuben Patel", branch: "dinesh", note: "Also listed as Kankuba." },
+
+  harjibhai:     { name: "Harjibhai Patel", branch: "dinesh" },
+  motherKabhai:  { name: "Mother of Kabhai", ph: true, branch: "dinesh" },
+  kabhai:        { name: "Kabhai Patel", branch: "dinesh" },
+  divaliben:     { name: "Divaliben Patel", branch: "dinesh" },
+
+  chhaganlal:  { name: "Chhaganlal Patel", born: "1914-09-15", branch: "dinesh", note: "Also spelled Chaganbhai." },
+  kashiba:     { name: "Kashiben Patel", born: "1916-10-05", branch: "dinesh", note: "Also listed as Kashiba / Kasiba." },
+  ramesh:      { name: "Ramesh C.", born: "1948-12-26", branch: "dinesh", note: "Rameshbhai Patel." },
+  sumitra:     { name: "Sumitraben Patel", born: "1948-09-20", branch: "dinesh" },
+  rina1:       { name: "Rina Bardakjy", born: "1975-07-17", branch: "dinesh" },
+  andy:        { name: "Andy Bardakjy", branch: "dinesh" },
+  kiran:       { name: "Kiran Bardakjy", branch: "dinesh" },
+  ajayR:       { name: "Ajay Bardakjy", branch: "dinesh", note: "Rina and Andy's son." },
+  bhavin:      { name: "Bhavin Patel", born: "1984-10-30", branch: "dinesh" },
+
+  indu:        { name: "Induben Patel", born: "1944-12-25?", branch: "dinesh", note: "Birth date has a question mark in the source chart." },
+  jagdishIndu: { name: "Jagdishbhai", branch: "dinesh" },
+  alpa:        { name: "Alpa Panwala", born: "1971-07-25", branch: "dinesh" },
+  chetanP:     { name: "Chetan Panwala", branch: "dinesh" },
+  divyaP:      { name: "Divya Panwala", branch: "dinesh" },
+  roshanP:     { name: "Roshan Panwala", branch: "dinesh" },
+
+  niru:        { name: "Niruben Patel", branch: "dinesh" },
+  rameshT:     { name: "Ramesh T.", branch: "dinesh" },
+  jayshree:    { name: "Jayshreeben Patel", born: "1969-05-07", branch: "dinesh" },
+  dilip:       { name: "Dilip Patel", branch: "dinesh" },
+  dilan:       { name: "Dilan Patel", branch: "dinesh" },
+  jenya:       { name: "Jenya Patel", branch: "dinesh" },
+  rohan:       { name: "Rohan Patel", branch: "dinesh" },
+  anil2:       { name: "Anil Patel", born: "1972-08-30", branch: "dinesh" },
+  aradhana:    { name: "Aradhana Patel", branch: "dinesh" },
+  riya:        { name: "Riya Patel", branch: "dinesh" },
+  karisa:      { name: "Karisa Patel", branch: "dinesh" },
+  devan:       { name: "Devan Patel", branch: "dinesh" },
+
+  chiminbhai:  { name: "Chiminbhai", branch: "dinesh", note: "Also spelled Chimanbhai." },
+  dhaiba:      { name: "Dhaiba", branch: "dinesh" },
+  madhu:       { name: "Madhu", born: "1934", branch: "dinesh" },
+  kantilal:    { name: "Kantilal", born: "1927", branch: "dinesh" },
+  chetna:      { name: "Chetna", born: "1956-06-05", branch: "dinesh" },
+  shekhar:     { name: "Shekhar", branch: "dinesh" },
+  monica:      { name: "Monica", born: "1978-09-01", branch: "dinesh" },
+  vikash:      { name: "Vikash", born: "1986", branch: "dinesh" },
+  jayesh1:     { name: "Jayesh", born: "1958", branch: "dinesh" },
+  pragna:      { name: "Pragna", born: "1959", branch: "dinesh" },
+  vishal:      { name: "Vishal", born: "1985", branch: "dinesh" },
+  ami:         { name: "Ami", born: "1988", branch: "dinesh" },
+  anant:       { name: "Anant", born: "1961-03-27", branch: "dinesh" },
+  alka:        { name: "Alka", born: "1962", branch: "dinesh" },
+  anish:       { name: "Anish", born: "1988", branch: "dinesh" },
+  asha:        { name: "Asha", born: "1992", branch: "dinesh" },
+  chandrakant: { name: "Chandrakant", born: "1938", branch: "dinesh" },
+  aruna:       { name: "Aruna", branch: "dinesh" },
+  chhaya:      { name: "Chhaya", born: "1965-03-11", branch: "dinesh" },
+  jayesh2:     { name: "Jayesh", born: "1965-10-05", branch: "dinesh" },
+  vijay:       { name: "Vijay", born: "1992-02-04", branch: "dinesh" },
+  ajay:        { name: "Ajay", born: "1994-09", branch: "dinesh" },
+  anil1:       { name: "Anil", born: "1975", branch: "dinesh" },
+  chandramani: { name: "Chandramani", born: "1939-03-01", branch: "dinesh" },
+  kanuC:       { name: "Kanu", born: "1938-08-19", branch: "dinesh" },
+  nina:        { name: "Nina", born: "1965-12-11", branch: "dinesh" },
+  gus:         { name: "Gus Lahanis", born: "1960", branch: "dinesh" },
+  rina2:       { name: "Rina", born: "1972-09-02", branch: "dinesh" },
+  tina:        { name: "Tina", born: "1979-05-17", branch: "dinesh" },
+  bhagvanji:   { name: "Bhagvanji", born: "1944-05-12", branch: "dinesh" },
+  sarojB:      { name: "Saroj", born: "1946-11-19", branch: "dinesh" },
+  rupal:       { name: "Rupal", born: "1968-02-03", branch: "dinesh" },
+  urvashi:     { name: "Urvashi", born: "1976-11-02", branch: "dinesh" },
+  sneha:       { name: "Sneha", born: "1980-02-06", branch: "dinesh" },
+  bharti:      { name: "Bharti", born: "1949", branch: "dinesh" },
+  raman:       { name: "Raman", born: "1945", branch: "dinesh" },
+  sunil:       { name: "Sunil", born: "1968-02-16", branch: "dinesh" },
+  kamul:       { name: "Kamul", born: "1971", branch: "dinesh" },
+  chunibhai:   { name: "Chunibhai", branch: "dinesh", note: "Had 2 sons and 1 daughter (not yet added)." },
+  hiraben:     { name: "Hiraben", branch: "dinesh", note: "Also noted as Shila." },
+  ishwarbhai:  { name: "Ishwarbhai", branch: "dinesh", note: "Had 2 sons and 3 daughters (not yet added)." },
+  shantaben:   { name: "Shantaben", branch: "dinesh", note: "Also noted as Ramila." },
+  ranchhodbhai:{ name: "Ranchhodbhai", branch: "dinesh", note: "Had 2 sons and 1 daughter (not yet added)." },
+  sonaben:     { name: "Sonaben", branch: "dinesh", note: "Also noted as Susila, sister of Shila." },
+  ravaben:     { name: "Ravaben", branch: "dinesh", note: "Known as Reva Phoi. Had 3 daughters and 2 sons." },
+  dahyabhai:   { name: "Dahyabhai", branch: "dinesh" },
+
+  // Chacko immediate
+  annamma:  { name: "Annamma Chacko", born: "1941-07", branch: "annamma" },
+  ben:      { name: "Ben Chacko", born: "1979-09-11", branch: "immediate" },
+  marisa:   { name: "Marisa Chacko", branch: "immediate" },
+
+  // Chacko - Annamma's side (Daniel Yohannan)
+  daniel:      { name: "Daniel Yohannan", branch: "annamma", note: "Annamma Chacko's father." },
+  aleyammaD:   { name: "Aleyamma", branch: "annamma", note: "Annamma Chacko's mother." },
+  george:      { name: "George", branch: "annamma" },
+  abrahamD:    { name: "Abraham", branch: "annamma" },
+  danielK:     { name: "Daniel", branch: "annamma" },
+  wilson:      { name: "Wilson", branch: "annamma" },
+  lizzie:      { name: "Lizzie", branch: "annamma" },
+  licie:       { name: "Licie", branch: "annamma" },
+  mariamma:    { name: "Mariamma", branch: "annamma" },
+  babychan:    { name: "John Varghese (Babyachan)", branch: "annamma" },
+  jason:       { name: "Jason Varghese", branch: "annamma" },
+  shinyJ:      { name: "Shiny Varghese", branch: "annamma" },
+  jobie:       { name: "Jobin Varghese", branch: "annamma", note: "Also spelled Jobbin; formerly listed as Jobie." },
+  jenniferJ:   { name: "Jennifer Varghese", branch: "annamma" },
+  joelB:       { name: "Joel Varghese", branch: "annamma" },
+  prithiJ:     { name: "Prithi Varghese", branch: "annamma" },
+  joychanM:    { name: "Daniel George (Joyachan)", branch: "annamma" },
+  stacy:       { name: "Stacy Daniel", branch: "annamma" },
+  shawn:       { name: "Shawn Daniel", branch: "annamma" },
+  joseM:       { name: "Jose John", branch: "annamma" },
+  suja:        { name: "Suja John", branch: "annamma" },
+  alan:        { name: "Alan John", branch: "annamma" },
+  ashleyJ:     { name: "Ashley John", branch: "annamma" },
+  susanM:      { name: "Susan", branch: "annamma", note: "Passed away." },
+  roy:         { name: "Roy", branch: "annamma" },
+  joby:        { name: "Joby", branch: "annamma" },
+  lovely:      { name: "Lovely Abraham", branch: "annamma" },
+  jonathanL:   { name: "Jonathan", branch: "annamma" },
+  thomas:      { name: "Thomas", branch: "annamma", note: "Deceased, no children." },
+  kunjuma:     { name: "Kunjuma (Aleyamma)", branch: "annamma" },
+  sam:         { name: "Sam Chacko", branch: "annamma" },
+  minnie:      { name: "Minnie (Anne)", branch: "annamma" },
+  andrew:      { name: "Andrew", branch: "annamma" },
+  ashleyS:     { name: "Ashley", branch: "annamma" },
+  mercy:       { name: "Mercy Abraham", branch: "annamma" },
+  johnAbraham: { name: "John Abraham", branch: "annamma" },
+  david:       { name: "David Abraham", branch: "annamma" },
+  debbieA:     { name: "Debbie Abraham", branch: "annamma" },
+  lilly:       { name: "Kunjuamma (Lilly) Samuel", branch: "annamma" },
+  babu:        { name: "Matthew (Babu) Samuel", branch: "annamma" },
+  joshuaS:     { name: "Joshua Samuel", branch: "annamma" },
+  jamieS:      { name: "Jamie Samuel", branch: "annamma" },
+  pennamma:    { name: "Pennamma", branch: "annamma" },
+  shibuP:      { name: "Shibu", branch: "annamma" },
+  shiny:       { name: "Shiny", branch: "annamma" },
+  shancy:      { name: "Shancy", branch: "annamma" },
+
+  // Chacko - Cherian Chacko's side & Graceamma's branch
+  sharedGGF:     { name: "Shared Great-Grandfather", ph: true, branch: "cherian", note: "Shared ancestor linking Iype Cherian and Graceamma's father." },
+  graceammaDad:  { name: "Graceamma's Father", ph: true, branch: "graceamma", note: "First cousin of Cherian Chacko." },
+  graceamma:     { name: "Graceamma", branch: "graceamma" },
+  samachan:      { name: "Samachan", branch: "graceamma" },
+  sunny:         { name: "Sunny (Samuel)", branch: "graceamma" },
+  annS:          { name: "Ann", branch: "graceamma" },
+  alexanderS:    { name: "Alexander", branch: "graceamma" },
+  angelinaS:     { name: "Angelina", branch: "graceamma" },
+  israelS:       { name: "Israel", branch: "graceamma" },
+  eliasS:        { name: "Elias", branch: "graceamma" },
+  jensy:         { name: "Jensy", branch: "graceamma" },
+  chrisJ:        { name: "Chris", branch: "graceamma" },
+  joshuaJ:       { name: "Joshua", branch: "graceamma" },
+  hannahJ:       { name: "Hannah", branch: "graceamma" },
+  justinG:       { name: "Justin", branch: "graceamma" },
+  nizy:          { name: "Nizy", branch: "graceamma" },
+  eliG:          { name: "Eli", branch: "graceamma" },
+  judeG:         { name: "Jude", branch: "graceamma" },
+
+  chackoC:     { name: "Cherian Chacko", branch: "cherian", note: "Also listed as Chacko (Pudeachan)." },
+  iype:        { name: "Iype Cherian", branch: "cherian", note: "Spelled Aipe in the 2002 spreadsheet." },
+  annammaCh:   { name: "Annamma Cherian", branch: "cherian" },
+  johnC:       { name: "John Cheriyan", branch: "cherian" },
+  pannamma:    { name: "Pannamma", branch: "cherian" },
+  marykutty:   { name: "Marykutty John", branch: "cherian" },
+  matthew:     { name: "Matthew Varghese", branch: "cherian" },
+  leena:       { name: "Leena", branch: "cherian", note: "Marked deceased in the spreadsheet." },
+  linish:      { name: "Linish", branch: "cherian" },
+  joelJohn:    { name: "Joel John", branch: "cherian" },
+  jollyJohn:   { name: "Jolly John", branch: "cherian" },
+  georgekutty: { name: "Georgekutty", branch: "cherian" },
+  susanG:      { name: "Susan", branch: "cherian" },
+  joanna:      { name: "Joanna", branch: "cherian" },
+  saramma:     { name: "Saramma", branch: "cherian" },
+  sheba1:      { name: "Sheba", branch: "cherian" },
+  shibuS:      { name: "Shibu", branch: "cherian" },
+  shane:       { name: "Shane", branch: "cherian" },
+  lissy:       { name: "Lissy", branch: "cherian" },
+  joseL:       { name: "Jose", branch: "cherian" },
+  joelL:       { name: "Joel", branch: "cherian" },
+  joe:         { name: "Joe", branch: "cherian" },
+  thungemma:   { name: "Thungemma", branch: "cherian" },
+  alikutty:    { name: "Alikutty", branch: "cherian" },
+  johnVC:      { name: "John (V.C.)", branch: "cherian" },
+  pappachen:   { name: "Pappachen", branch: "cherian" },
+  shirley:     { name: "Shirley", branch: "cherian" },
+  samkutty:    { name: "Samkutty", branch: "cherian" },
+  sheba2:      { name: "Sheba", branch: "cherian" },
+  chinnamma:   { name: "Chinnamma", branch: "cherian" },
+  kunyuamma:   { name: "Kunyu-amma", branch: "cherian" },
+  biju:        { name: "Biju", branch: "cherian" },
+  samuel:      { name: "Samuel", branch: "cherian" },
+  ammini:      { name: "Ammini", branch: "cherian" },
+  blessy:      { name: "Blessy", branch: "cherian" },
+  benji:       { name: "Benji", branch: "cherian" },
+  betty:       { name: "Betty", branch: "cherian" },
+  prince:      { name: "Prince", branch: "cherian" },
+  aaron:       { name: "Aaron", branch: "cherian" },
+  bensy:       { name: "Bensy", branch: "cherian" },
+  abrahamKA:   { name: "Abraham (K.A.)", branch: "cherian" },
+  carolyne:    { name: "Carolyne", branch: "cherian" },
+  jaime:       { name: "Jaime Abraham", branch: "cherian" },
+  wade:        { name: "Wade Harshman", branch: "cherian" },
+  josh:        { name: "Joshua Abraham", born: "1983-10-13", branch: "cherian" },
+  rachelJ:     { name: "Rachel Abraham", branch: "cherian" },
+  landon:      { name: "Landon Abraham", born: "2006?", branch: "cherian" },
+  conner:      { name: "Conner Abraham", born: "2008?", branch: "cherian" },
+  crew:        { name: "Crew Abraham", born: "2014?", branch: "cherian" },
+  lucy:        { name: "Lucy Abraham", born: "2017-10?", branch: "cherian" },
+  jennifer:    { name: "Jennifer Abraham", branch: "cherian" }
+};
+
+/* ============================================================================
+   2. TREE STRUCTURES
+============================================================================ */
+const u = (people, kids = [], blood = 0, side = null) => ({ people, kids, blood, side });
+
+const DINESH_ANSUYA = u(["ansuya", "dinesh"], [
+  u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1),
+  u(["anita", "nayan"],    [u(["sonia"]), u(["kareena"])], 1),
+  u(["deepali", "amit"],   [u(["krishan"]), u(["aryana"])], 1)
+], 0);
+
+const PATEL = u(["jadav"], [
+  u(["hetta", "narottam"], [
+    u(["maniben", "ranchhod"], [
+      u(["saroj", "pravin"], [
+        u(["binal", "ashit"],   [u(["aryan"]), u(["ayush"])], 1),
+        u(["hiral", "rajesh2"], [u(["ruhi"]), u(["rahul"])], 1)
+      ], 1),
+      u(["savita", "dahya"], [
+        u(["mina", "expired"], [], 0),
+        u(["kokila", "vasant"], [u(["yogesh"])], 1)
+      ], 0),
+      u(["kashi", "chhota"], [
+        u(["suresh"]),
+        u(["kanu"]),
+        u(["wife", "jagdish"], [u(["son"])], 1)
+      ], 0),
+      u(["lila", "manu"], [
+        u(["falguni", "nikhil2"], [u(["mira"]), u(["hemansu"])], 0),
+        u(["neha", "deepak"],     [u(["shiv"])], 1)
+      ], 0),
+      DINESH_ANSUYA
+    ], 1, "mathur")
+  ], 1)
+]);
+
+const CHHAGANLAL = u(["chhaganlal", "kashiba"], [
+  DINESH_ANSUYA,
+  u(["ramesh", "sumitra"], [
+    u(["rina1", "andy"], [u(["kiran"]), u(["ajayR"])], 0),
+    u(["bhavin"])
+  ], 0),
+  u(["indu", "jagdishIndu"], [
+    u(["alpa", "chetanP"], [u(["divyaP"]), u(["roshanP"])], 0)
+  ], 0),
+  u(["niru", "rameshT"], [
+    u(["jayshree", "dilip"], [u(["dilan"]), u(["jenya"]), u(["rohan"])], 0),
+    u(["anil2", "aradhana"], [u(["riya"]), u(["karisa"]), u(["devan"])], 0)
+  ], 0)
+], 0);
+DINESH_ANSUYA.bloodBy = new Map([[CHHAGANLAL, 1]]);
+
+const CHIMINBHAI = u(["chiminbhai", "dhaiba"], [
+  u(["madhu", "kantilal"], [
+    u(["chetna", "shekhar"], [u(["monica"]), u(["vikash"])], 0),
+    u(["jayesh1", "pragna"], [u(["vishal"]), u(["ami"])], 0),
+    u(["anant", "alka"],     [u(["anish"]), u(["asha"])], 0)
+  ], 0),
+  u(["chandrakant", "aruna"], [
+    u(["chhaya", "jayesh2"], [u(["vijay"]), u(["ajay"])], 0),
+    u(["anil1"])
+  ], 0),
+  u(["chandramani", "kanuC"], [u(["nina", "gus"]), u(["rina2"]), u(["tina"])], 0),
+  u(["bhagvanji", "sarojB"], [u(["rupal"]), u(["urvashi"]), u(["sneha"])], 0),
+  u(["bharti", "raman"], [u(["sunil"]), u(["kamul"])], 0)
+], 0);
+
+const LALLUBHAI = u(["vasthabhai", "fatherVardha"], [
+  u(["vardha", "motherLallubhai"], [
+    u(["lallubhai", "kankuba"], [
+      CHHAGANLAL,
+      CHIMINBHAI,
+      u(["chunibhai", "hiraben"]),
+      u(["ishwarbhai", "shantaben"]),
+      u(["ranchhodbhai", "sonaben"]),
+      u(["ravaben", "dahyabhai"])
+    ], 0)
+  ], 0)
+], 0);
+
+const CHACKO_ANNAMMA = u(["annamma", "chackoC"], [
+  u(["anita", "nayan"], [u(["sonia"]), u(["kareena"])], 0),
+  u(["ben", "marisa"], [], 0)
+], 0);
+
+const DANIEL = u(["daniel", "aleyammaD"], [
+  u(["george"]),
+  u(["abrahamD"], [u(["danielK"]), u(["wilson"]), u(["lizzie"]), u(["licie"])]),
+  u(["mariamma"], [
+    u(["babychan"], [
+      u(["jason", "shinyJ"], [], 0),
+      u(["jobie", "jenniferJ"], [], 0),
+      u(["joelB", "prithiJ"], [], 0)
+    ]),
+    u(["joychanM"], [u(["stacy"]), u(["shawn"])]),
+    u(["joseM", "suja"], [u(["alan"]), u(["ashleyJ"])], 0),
+    u(["susanM"], [
+      u(["roy"]),
+      u(["joby"]),
+      u(["lovely", "jonathanL"], [], 0)
+    ])
+  ]),
+  u(["thomas"]),
+  u(["kunjuma"], [
+    u(["sam", "minnie"], [u(["andrew"]), u(["ashleyS"])], 0),
+    u(["mercy", "johnAbraham"], [u(["david"]), u(["debbieA"])], 0),
+    u(["lilly", "babu"], [u(["joshuaS"]), u(["jamieS"])], 0)
+  ]),
+  CHACKO_ANNAMMA,
+  u(["pennamma"], [u(["shibuP"]), u(["shiny"]), u(["shancy"])])
+]);
+
+const GRACEAMMA_BRANCH = u(["graceammaDad"], [
+  u(["graceamma", "samachan"], [
+    u(["sunny", "annS"], [u(["alexanderS"]), u(["angelinaS"]), u(["israelS"]), u(["eliasS"])], 0),
+    u(["jensy", "chrisJ"], [u(["joshuaJ"]), u(["hannahJ"])], 0),
+    u(["justinG", "nizy"], [u(["eliG"]), u(["judeG"])], 0)
+  ], 0)
+], 0);
+
+const IYPE_BRANCH = u(["iype", "annammaCh"], [
+  u(["johnC", "pannamma"], [
+    u(["marykutty", "matthew"], [u(["leena"]), u(["linish"]), u(["joelJohn"]), u(["jollyJohn"])], 0),
+    u(["georgekutty", "susanG"], [u(["joanna"])], 0),
+    u(["saramma"], [u(["sheba1"]), u(["shibuS"]), u(["shane"])], 0),
+    u(["lissy", "joseL"], [u(["joelL"]), u(["joe"])], 0),
+    u(["thungemma"])
+  ], 0),
+  u(["alikutty", "johnVC"], [
+    u(["pappachen", "shirley"], [], 0),
+    u(["samkutty", "sheba2"], [], 0),
+    u(["chinnamma"]),
+    u(["kunyuamma"]),
+    u(["biju"])
+  ], 0),
+  CHACKO_ANNAMMA,
+  u(["samuel", "ammini"], [
+    u(["blessy"]),
+    u(["benji"]),
+    u(["betty", "prince"], [u(["aaron"])], 0),
+    u(["bensy"])
+  ], 0),
+  u(["abrahamKA", "carolyne"], [
+    u(["jaime", "wade"], [], 0),
+    u(["josh", "rachelJ"], [u(["landon"]), u(["conner"]), u(["crew"]), u(["lucy"])], 0),
+    u(["jennifer"])
+  ], 0)
+], 0);
+CHACKO_ANNAMMA.bloodBy = new Map([[IYPE_BRANCH, 1]]);
+
+const IYPE = u(["sharedGGF"], [IYPE_BRANCH, GRACEAMMA_BRANCH], 0);
+
+const IMMEDIATE = (() => {
+  const shared = u(["nayan", "anita"], [u(["sonia"]), u(["kareena"])], 0);
+  const A = u(["ansuya", "dinesh"], [
+    u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1),
+    u(["deepali", "amit"],   [u(["krishan"]), u(["aryana"])], 1),
+    shared
+  ], 0);
+  const B = u(["annamma", "chackoC"], [shared, u(["ben", "marisa"], [], 0)], 0);
+  shared.bloodBy = new Map([[B, 1]]);
+  return { root: A, attach: [B] };
+})();
+
+const TREES_DEF = {
+  immediate: { label: "Immediate", root: IMMEDIATE.root, attach: IMMEDIATE.attach },
+  patel:     { label: "Patel",     root: PATEL, attach: [LALLUBHAI] },
+  chacko:    { label: "Chacko",    root: DANIEL, attach: [IYPE] }
+};
+
+/* ============================================================================
+   3. TREE LAYOUT ENGINE
+============================================================================ */
+const CARD_W = 154, CARD_H = 56, COUPLE_GAP = 18, SIB_GAP = 22, ROW_GAP = 92, PAD = 40;
+const unitW = (x) => x.people.length * CARD_W + (x.people.length - 1) * COUPLE_GAP;
+const bloodIdx = (x, p) => (x.bloodBy && x.bloodBy.has(p) ? x.bloodBy.get(p) : x.blood);
+const cxFor = (p, x) => x.x + bloodIdx(x, p) * (CARD_W + COUPLE_GAP) + CARD_W / 2;
+const sideX = (x) => x.x + (1 - x.blood) * (CARD_W + COUPLE_GAP);
+const kidsOf = (x) => x.kids.filter((k) => !k.fixed);
+
+function measure(x) {
+  const ks = kidsOf(x);
+  ks.forEach(measure);
+  x.kw = ks.reduce((s, k) => s + k.sub, 0) + SIB_GAP * Math.max(0, ks.length - 1);
+  x.sub = Math.max(unitW(x), x.kw);
+}
+function place(x, left, depth) {
+  x.depth = depth;
+  x.y = PAD + depth * (CARD_H + ROW_GAP);
+  const ks = kidsOf(x);
+  if (!ks.length) { x.x = left + (x.sub - unitW(x)) / 2; return; }
+  let cur = left + (x.sub - x.kw) / 2;
+  ks.forEach((k) => { place(k, cur, depth + 1); cur += k.sub + SIB_GAP; });
+  const mid = (cxFor(x, ks[0]) + cxFor(x, ks[ks.length - 1])) / 2;
+  x.x = Math.min(Math.max(mid - unitW(x) / 2, left), left + x.sub - unitW(x));
+  ks.forEach((k) => {
+    if (!k.side) return;
+    const s = sideX(k);
+    if (1 - k.blood < k.blood) x.x = Math.max(x.x, s + CARD_W + SIB_GAP);
+    else x.x = Math.min(x.x, s - SIB_GAP - unitW(x));
+  });
+}
+
+function buildTree(root, attach) {
+  const units = [], seen = new Set();
+  function walk(x, parent) {
+    x.parents = x.parents || [];
+    if (parent && !x.parents.includes(parent)) x.parents.push(parent);
+    x.kids = x.kids || [];
+    if (seen.has(x)) return;
+    seen.add(x);
+    units.push(x);
+    x.kids.forEach((k) => walk(k, x));
+  }
+  walk(root, null);
+  measure(root);
+  place(root, 0, 0);
+
+  (attach || []).forEach((A) => {
+    const rightEdge = () => Math.max(...units.map((x) => Math.max(x.x + unitW(x), x.side ? sideX(x) + CARD_W : 0)));
+    let rootDepth = 0;
+    (function find(x, d) {
+      x.kids.forEach((k) => {
+        if (seen.has(k)) { k.fixed = true; rootDepth = k.depth - 1 - d; }
+        else find(k, d + 1);
+      });
+    })(A, 0);
+    const left = rightEdge() + SIB_GAP * 2.5;
+    walk(A, null);
+    measure(A);
+    place(A, left, rootDepth);
+  });
+
+  let minX = Infinity, maxR = -Infinity;
+  units.forEach((x) => {
+    minX = Math.min(minX, x.x);
+    maxR = Math.max(maxR, x.x + unitW(x));
+    if (x.side) { minX = Math.min(minX, sideX(x)); maxR = Math.max(maxR, sideX(x) + CARD_W); }
+  });
+  units.forEach((x) => { x.x += PAD - minX; });
+  const minY = Math.min(...units.map((x) => x.y - (x.side ? CARD_H + ROW_GAP : 0)));
+  const dy = PAD - minY;
+  if (dy > 0) units.forEach((x) => { x.y += dy; });
+  const maxDepth = Math.max(...units.map((x) => x.depth));
+  const W = Math.ceil(maxR - minX + PAD * 2);
+  const H = PAD * 2 + maxDepth * (CARD_H + ROW_GAP) + CARD_H + Math.max(0, dy);
+
+  const edges = [];
+  units.forEach((x) => {
+    const couple = x.people.length > 1;
+    if (couple) edges.push({ u: x, kind: "link", d: `M${x.x + CARD_W} ${x.y + CARD_H / 2}H${x.x + CARD_W + COUPLE_GAP}` });
+    if (x.side) edges.push({ u: x, kind: "side", d: `M${sideX(x) + CARD_W / 2} ${x.y - ROW_GAP}V${x.y}` });
+    if (!x.kids.length) return;
+    const ax = couple ? x.x + CARD_W + COUPLE_GAP / 2 : x.x + CARD_W / 2;
+    const ay = couple ? x.y + CARD_H / 2 : x.y + CARD_H;
+    const busY = x.y + CARD_H + ROW_GAP / 2;
+    x.kids.forEach((k) => {
+      const isCross = k.fixed && k.parents[0] !== x;
+      const by = busY + (isCross ? 18 : 0);
+      edges.push({ u: k, parent: x, kind: "in", cross: isCross, d: `M${ax} ${ay}V${by}H${cxFor(x, k)}V${k.y}` });
+    });
+    if (couple) x.dot = { x: ax, y: ay };
+  });
+  const sideCards = units.filter((x) => x.side).map((x) => ({ id: x.side, unit: x, x: sideX(x), y: x.y - (CARD_H + ROW_GAP) }));
+  return { units, edges, sideCards, W, H };
+}
+
+function lineageTree(tr, id, close) {
+  const U = tr.units.find((x) => x.people.includes(id)) || tr.units.find((x) => x.side === id);
+  if (!U) return null;
+  const keep = new Set([U]), keepSide = new Set(), links = [], done = new Set();
+  const link = (p, k) => { if (!links.some((l) => l[0] === p && l[1] === k)) links.push([p, k]); };
+  const up = (x, i) => {
+    const key = tr.units.indexOf(x) + ":" + i;
+    if (done.has(key)) return;
+    done.add(key);
+    if (x.side && i !== x.blood) keepSide.add(x);
+    x.parents.forEach((p) => {
+      if (bloodIdx(x, p) !== i) return;
+      keep.add(p);
+      link(p, x);
+      if (close) p.kids.forEach((k) => { if (k !== x) { keep.add(k); link(p, k); } });
+      else p.people.forEach((_, j) => up(p, j));
+    });
+  };
+  if (U.people.includes(id)) up(U, U.people.indexOf(id)); else keepSide.add(U);
+  (function down(x) { x.kids.forEach((k) => { keep.add(k); link(x, k); if (!close) down(k); }); })(U);
+
+  const cl = new Map();
+  keep.forEach((x) => cl.set(x, { people: x.people, blood: x.blood, side: keepSide.has(x) ? x.side : null, kids: [] }));
+  keep.forEach((p) => {
+    const ks = links.filter((l) => l[0] === p).map((l) => l[1]).sort((a, b) => p.kids.indexOf(a) - p.kids.indexOf(b));
+    cl.get(p).kids = ks.map((k) => cl.get(k));
+    ks.forEach((k) => {
+      if (!k.bloodBy || !k.bloodBy.has(p)) return;
+      const c = cl.get(k);
+      c.bloodBy = c.bloodBy || new Map();
+      c.bloodBy.set(cl.get(p), k.bloodBy.get(p));
+    });
+  });
+  const roots = tr.units.filter((x) => keep.has(x) && !links.some((l) => l[1] === x)).map((x) => cl.get(x));
+  const depthTo = (x) => (x === cl.get(U) ? 0 : Math.max(-1, ...x.kids.map(depthTo)) + 1 || -1);
+  roots.sort((a, b) => depthTo(b) - depthTo(a));
+  return buildTree(roots[0], roots.slice(1));
+}
+
+const BUILT_TREES = {};
+Object.keys(TREES_DEF).forEach((k) => {
+  BUILT_TREES[k] = buildTree(TREES_DEF[k].root, TREES_DEF[k].attach);
+});
+
+/* ============================================================================
+   4. RELATIONSHIP GRAPH & CALCULATOR
+============================================================================ */
+const rel = {};
+Object.keys(PEOPLE).forEach((id) => { rel[id] = { parents: [], spouse: null, siblings: [], children: [] }; });
+const addUnique = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
+
+Object.values(BUILT_TREES).forEach((T) => T.units.forEach((x) => {
+  if (x.people.length > 1) {
+    rel[x.people[0]].spouse = x.people[1];
+    rel[x.people[1]].spouse = x.people[0];
+  }
+  if (x.side) {
+    const sp = x.people[1 - x.blood];
+    addUnique(rel[sp].parents, x.side);
+    addUnique(rel[x.side].children, sp);
+  }
+  const kidIds = x.kids.map((k) => k.people[bloodIdx(k, x)]);
+  x.people.forEach((p) => kidIds.forEach((c) => addUnique(rel[p].children, c)));
+  x.kids.forEach((k) => {
+    const c = k.people[bloodIdx(k, x)];
+    x.people.forEach((p) => addUnique(rel[c].parents, p));
+    kidIds.forEach((s) => { if (s !== c) addUnique(rel[c].siblings, s); });
+  });
+}));
+
+// Extra links for Kashiben's parents from PDF (Kabhai & Divaliben -> Kashiba; Harjibhai -> Kabhai)
+addUnique(rel.kashiba.parents, "kabhai");
+addUnique(rel.kashiba.parents, "divaliben");
+addUnique(rel.kabhai.children, "kashiba");
+addUnique(rel.divaliben.children, "kashiba");
+rel.kabhai.spouse = "divaliben";
+rel.divaliben.spouse = "kabhai";
+addUnique(rel.kabhai.parents, "harjibhai");
+addUnique(rel.kabhai.parents, "motherKabhai");
+addUnique(rel.harjibhai.children, "kabhai");
+addUnique(rel.motherKabhai.children, "kabhai");
+rel.harjibhai.spouse = "motherKabhai";
+rel.motherKabhai.spouse = "harjibhai";
+
+const bornKey = (id) => {
+  const b = PEOPLE[id].born || "";
+  const [y, m = "00", d = "00"] = b.replace("?", "").split("-");
+  return y + m.padStart(2, "0") + d.padStart(2, "0");
+};
+Object.values(rel).forEach((r) => ["children", "siblings"].forEach((k) => {
+  if (r[k].length > 1 && r[k].every((id) => PEOPLE[id].born)) {
+    r[k].sort((a, b) => bornKey(a).localeCompare(bornKey(b)));
+  }
+}));
+
+function getAncestorMap(id) {
+  const map = new Map([[id, 0]]);
+  const queue = [[id, 0]];
+  while (queue.length) {
+    const [cur, d] = queue.shift();
+    for (const p of rel[cur]?.parents || []) {
+      if (!map.has(p)) {
+        map.set(p, d + 1);
+        queue.push([p, d + 1]);
+      }
+    }
+  }
+  return map;
+}
+
+const ord = (n) => n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th";
+
+function getBloodLCA(a, b) {
+  const ancA = getAncestorMap(a);
+  const ancB = getAncestorMap(b);
+  let best = null;
+  for (const [id, da] of ancA) {
+    if (ancB.has(id)) {
+      const db = ancB.get(id);
+      const total = da + db;
+      if (!best || total < best.total) best = { lca: id, da, db, total };
+    }
+  }
+  return best;
+}
+
+function formatBloodLabel(da, db, targetId) {
+  if (da === 0 && db === 0) return "Self";
+  if (db === 0) {
+    if (da === 1) return "Parent";
+    if (da === 2) return "Grandparent";
+    return "Great-".repeat(da - 2) + "Grandparent";
+  }
+  if (da === 0) {
+    if (db === 1) return "Child";
+    if (db === 2) return "Grandchild";
+    return "Great-".repeat(db - 2) + "Grandchild";
+  }
+  if (da === 1 && db === 1) return "Sibling";
+  if (da === 2 && db === 1) {
+    if (["rajesh1", "amit", "ben"].includes(targetId)) return "Uncle";
+    return "Aunt / Uncle";
+  }
+  if (da === 1 && db === 2) return "Niece / Nephew";
+  if (da > 2 && db === 1) return "Great-".repeat(da - 2) + "Aunt / Uncle";
+  if (da === 1 && db > 2) return "Great-".repeat(db - 2) + "Niece / Nephew";
+  const c = Math.min(da, db) - 1;
+  const rem = Math.abs(da - db);
+  if (rem === 0) return `${ord(c)} Cousin`;
+  return `${ord(c)} Cousin ${rem}× removed`;
+}
+
+function getRelation(focusId, targetId, checkSpouse = true) {
+  if (focusId === targetId) return { label: "Focus", removed: false, byMarriage: false };
+  if (rel[focusId]?.spouse === targetId) return { label: "Spouse", removed: false, byMarriage: true };
+
+  // Explicit Uncle labels relative to Kareena
+  if (focusId === "kareena" && ["rajesh1", "amit", "ben"].includes(targetId)) {
+    return { label: "Uncle", removed: false, byMarriage: false };
+  }
+
+  const lca = getBloodLCA(focusId, targetId);
+  if (lca) {
+    const label = formatBloodLabel(lca.da, lca.db, targetId);
+    const rem = lca.da >= 2 && lca.db >= 2 && lca.da !== lca.db;
+    return { label, removed: rem, byMarriage: false, da: lca.da, db: lca.db };
+  }
+
+  if (checkSpouse) {
+    const tsp = rel[targetId]?.spouse;
+    if (tsp) {
+      const via = getRelation(focusId, tsp, false);
+      if (via && via.label !== "Connected by marriage") {
+        if (via.label === "Uncle") return { label: "Aunt (by marriage)", removed: false, byMarriage: true };
+        if (via.label === "Aunt / Uncle") return { label: "Aunt / Uncle (by marriage)", removed: false, byMarriage: true };
+        return { label: via.label + " (by marriage)", removed: via.removed, byMarriage: true };
+      }
+    }
+    const fsp = rel[focusId]?.spouse;
+    if (fsp) {
+      const via = getRelation(fsp, targetId, false);
+      if (via && via.label !== "Connected by marriage") {
+        if (via.label === "Parent") return { label: "Parent-in-law", removed: false, byMarriage: true };
+        if (via.label === "Sibling") return { label: "Sibling-in-law", removed: false, byMarriage: true };
+        return { label: via.label + " (in-law)", removed: via.removed, byMarriage: true };
+      }
+    }
+  }
+
+  return { label: "Connected by marriage", removed: false, byMarriage: true };
+}
+
+function getPathToAncestor(startId, ancId) {
+  if (startId === ancId) return [startId];
+  const queue = [[startId, [startId]]];
+  const seen = new Set([startId]);
+  while (queue.length) {
+    const [cur, path] = queue.shift();
+    for (const p of rel[cur]?.parents || []) {
+      if (p === ancId) return [...path, p];
+      if (!seen.has(p)) {
+        seen.add(p);
+        queue.push([p, [...path, p]]);
+      }
+    }
+  }
+  return [startId];
+}
+
+/* ============================================================================
+   5. UI STATE & RENDERERS
+============================================================================ */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const fmtDate = (b) => {
+  if (!b) return null;
+  const q = b.endsWith("?") ? "?" : "";
+  const [y, m, d] = b.replace("?", "").split("-");
+  if (!m) return y + q;
+  return MON[+m - 1] + (d ? " " + Number(d) + "," : "") + " " + y + q;
+};
+
+const state = {
+  mode: "circle",
+  focusId: "kareena",
+  selectedId: "kareena",
+  treeKey: "immediate",
+  treeView: "lineage",
+  showRemoved: false,
+  zoom: 1,
+  zoomTouched: false,
+  pfA: "kareena",
+  pfB: "sunny",
+  history: ["kareena"],
+  histIdx: 0
+};
+
+const pickable = Object.keys(PEOPLE)
+  .filter((id) => !PEOPLE[id].ph)
+  .sort((a, b) => PEOPLE[a].name.localeCompare(PEOPLE[b].name));
+
+const vp = $("tree-viewport"), sizer = $("tree-sizer"), stage = $("tree-stage");
+const treeCache = new Map();
+
+function updateHistoryButtons() {
+  $("btn-back").disabled = state.histIdx <= 0;
+  $("btn-forward").disabled = state.histIdx >= state.history.length - 1;
+}
+
+function selectPerson(id, opts = {}) {
+  if (!PEOPLE[id] || !rel[id]) return;
+  state.selectedId = id;
+  if (opts.focus) state.focusId = id;
+  if (opts.treeKey) state.treeKey = opts.treeKey;
+  if (!opts.skipHistory && state.history[state.histIdx] !== id) {
+    state.history = state.history.slice(0, state.histIdx + 1);
+    state.history.push(id);
+    state.histIdx = state.history.length - 1;
+  }
+  updateHistoryButtons();
+  renderActiveView();
+  renderPanel();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  ["circle", "tree", "pathfinder"].forEach((m) => {
+    $("mode-" + m).setAttribute("aria-selected", String(m === mode));
+    $("view-" + m).hidden = m !== mode;
+  });
+  $("branch-strip").hidden = mode === "pathfinder";
+  renderActiveView();
+}
+
+function renderActiveView() {
+  if (state.mode === "circle") renderCircle();
+  else if (state.mode === "tree") renderTree();
+  else if (state.mode === "pathfinder") renderPathfinder();
+}
+
+/* ---- Card builder for Circle & Pathfinder ---- */
+function makePersonCard(id, sublabel, isSelected = false) {
+  const p = PEOPLE[id];
+  const btn = el("button", "b-card-bar w-full text-left px-3 py-2 rounded-xl border transition-all hover:shadow-sm" + (isSelected ? " card-selected" : ""));
+  btn.type = "button";
+  btn.dataset.personId = id;
+  btn.dataset.branch = p.branch || "immediate";
+  btn.style.background = "var(--surface)";
+  btn.style.borderColor = "var(--border)";
+  btn.style.color = "var(--fg)";
+
+  const nameEl = el("div", "text-sm font-semibold leading-snug truncate", p.name);
+  btn.appendChild(nameEl);
+  if (sublabel) {
+    const subEl = el("div", "text-xs leading-tight mt-0.5 truncate", sublabel);
+    subEl.style.color = "var(--muted)";
+    btn.appendChild(subEl);
+  }
+  return btn;
+}
+
+/* ---- Circle View ---- */
+function renderCircle() {
+  const fid = state.focusId;
+  $("circle-focus-label").textContent = PEOPLE[fid].name;
+  const container = $("circle-content");
+  container.replaceChildren();
+
+  const groups = {
+    ancestors: [],
+    immediate: [],
+    firstCousins: [],
+    secondCousins: [],
+    extended: []
+  };
+
+  pickable.forEach((id) => {
+    if (id === fid) return;
+    const r = getRelation(fid, id);
+    if (!state.showRemoved && (r.removed || (r.byMarriage && r.label !== "Spouse" && !r.label.includes("Aunt") && !r.label.includes("Uncle") && !r.label.includes("in-law")))) {
+      return;
+    }
+    const lbl = r.label;
+    if (["Parent", "Grandparent", "Parent-in-law"].includes(lbl) || lbl.includes("Grandparent")) {
+      groups.ancestors.push({ id, lbl });
+    } else if (["Spouse", "Sibling", "Child", "Uncle", "Aunt / Uncle", "Aunt (by marriage)", "Aunt / Uncle (by marriage)", "Sibling-in-law", "Niece / Nephew", "Grandchild"].includes(lbl)) {
+      groups.immediate.push({ id, lbl });
+    } else if (lbl.startsWith("1st Cousin") && !lbl.includes("removed")) {
+      groups.firstCousins.push({ id, lbl });
+    } else if (lbl.startsWith("2nd Cousin") && !lbl.includes("removed")) {
+      groups.secondCousins.push({ id, lbl });
+    } else if (state.showRemoved || lbl.includes("Cousin")) {
+      groups.extended.push({ id, lbl });
+    }
+  });
+
+  const sections = [
+    { title: "Ancestors", items: groups.ancestors },
+    { title: "Immediate Family", items: groups.immediate },
+    { title: "1st Cousins", items: groups.firstCousins },
+    { title: "2nd Cousins", items: groups.secondCousins },
+    { title: "Extended & Removed", items: groups.extended }
+  ];
+
+  sections.forEach((sec) => {
+    if (!sec.items.length) return;
+    const wrap = el("div", "flex flex-col gap-2");
+    const hdr = el("div", "flex items-center gap-2");
+    hdr.appendChild(el("h3", "text-xs font-bold uppercase tracking-wider", sec.title));
+    hdr.firstChild.style.color = "var(--muted)";
+    hdr.appendChild(el("span", "text-xs px-1.5 py-0.5 rounded-full font-medium", String(sec.items.length)));
+    hdr.lastChild.style.background = "var(--surface-2)";
+    hdr.lastChild.style.color = "var(--muted)";
+    wrap.appendChild(hdr);
+
+    const grid = el("div", "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2");
+    const hideSub = sec.title === "1st Cousins" || sec.title === "2nd Cousins";
+    sec.items.forEach(({ id, lbl }) => {
+      grid.appendChild(makePersonCard(id, hideSub ? null : lbl, id === state.selectedId));
+    });
+    wrap.appendChild(grid);
+    container.appendChild(wrap);
+  });
+
+  if (!container.children.length) {
+    container.appendChild(el("p", "text-sm italic py-6 text-center", "No relatives match this filter. Try toggling \"Show removed & by marriage\"."));
+  }
+}
+
+/* ---- Tree Chart View ---- */
+function locateInTree(tr, id) {
+  let U = tr.units.find((x) => x.people.includes(id));
+  if (U) return { U, side: false };
+  U = tr.units.find((x) => x.side === id);
+  return U ? { U, side: true } : null;
+}
+
+function renderTree() {
+  let key = state.treeKey;
+  if (!locateInTree(BUILT_TREES[key], state.selectedId)) {
+    const found = Object.keys(BUILT_TREES).find((k) => locateInTree(BUILT_TREES[k], state.selectedId));
+    if (found) { key = found; state.treeKey = found; }
+  }
+  const full = BUILT_TREES[key];
+  let tr = full;
+  if (state.treeView !== "all") {
+    const ck = `${state.treeView}:${key}:${state.selectedId}`;
+    if (!treeCache.has(ck)) treeCache.set(ck, lineageTree(full, state.selectedId, state.treeView === "family") || full);
+    tr = treeCache.get(ck);
+  }
+
+  // Style view toggle pills
+  ["lineage", "family", "all"].forEach((v) => {
+    const b = $("tv-" + v);
+    const active = state.treeView === v;
+    b.style.background = active ? "var(--accent)" : "transparent";
+    b.style.color = active ? "var(--accent-fg)" : "var(--muted)";
+  });
+
+  const basePaths = tr.edges.map((e) => `<path class="${e.cross ? "cross" : ""}" d="${e.d}"/>`).join("");
+  const dots = tr.units.filter((x) => x.dot).map((x) => `<circle cx="${x.dot.x}" cy="${x.dot.y}" r="3.5"/>`).join("");
+
+  stage.style.width = tr.W + "px";
+  stage.style.height = tr.H + "px";
+  stage.innerHTML = `<svg class="lines" width="${tr.W}" height="${tr.H}" viewBox="0 0 ${tr.W} ${tr.H}" aria-hidden="true">${basePaths}${dots}</svg>`;
+
+  const mkCard = (id, x, y) => {
+    const p = PEOPLE[id];
+    const c = el("button", "tree-card" + (p.ph ? " ph" : "") + (id === state.selectedId ? " card-selected" : ""));
+    c.type = "button";
+    c.dataset.personId = id;
+    c.style.cssText = `left:${x}px;top:${y}px;width:${CARD_W}px;height:${CARD_H}px;border-left-color:var(--b-${p.branch || "immediate"});`;
+    c.appendChild(el("div", "text-xs font-semibold leading-tight line-clamp-2", p.name));
+    if (p.born && id === state.selectedId) {
+      const b = el("div", "text-[11px] mt-0.5 tabular-nums", "b. " + fmtDate(p.born));
+      b.style.color = "var(--muted)";
+      c.appendChild(b);
+    }
+    stage.appendChild(c);
+  };
+
+  tr.units.forEach((x) => x.people.forEach((id, i) => mkCard(id, x.x + i * (CARD_W + COUPLE_GAP), x.y)));
+  tr.sideCards.forEach((s) => mkCard(s.id, s.x, s.y));
+
+  if (!state.zoomTouched) {
+    state.zoom = clamp((vp.clientWidth - 2) / tr.W, state.treeView === "all" ? 0.45 : 0.6, 1);
+  }
+  applyZoom(tr);
+}
+
+function applyZoom(tr) {
+  const curTr = tr || BUILT_TREES[state.treeKey];
+  stage.style.transform = `scale(${state.zoom})`;
+  sizer.style.width = Math.round(curTr.W * state.zoom) + "px";
+  sizer.style.height = Math.round(curTr.H * state.zoom) + "px";
+  $("z-label").textContent = Math.round(state.zoom * 100) + "%";
+}
+
+/* ---- Pathfinder View (with connected mini-tree lines) ---- */
+function renderPathfinder() {
+  const a = state.pfA, b = state.pfB;
+  $("pf-a").value = a;
+  $("pf-b").value = b;
+  const out = $("pf-result");
+  out.replaceChildren();
+
+  if (a === b) {
+    out.appendChild(el("p", "text-sm font-medium", "Pick two different people to see how they are connected."));
+    return;
+  }
+
+  const r = getRelation(a, b);
+  const badge = el("div", "text-center mb-5");
+  badge.appendChild(el("div", "text-xs font-semibold uppercase tracking-wider mb-1", "Relationship"));
+  badge.firstChild.style.color = "var(--muted)";
+  badge.appendChild(el("div", "font-display font-bold text-xl sm:text-2xl", r.label));
+  out.appendChild(badge);
+
+  const lca = getBloodLCA(a, b);
+  if (!lca) {
+    const row = el("div", "flex flex-wrap items-center justify-center gap-3 w-full max-w-md");
+    row.appendChild(makePersonCard(a, null, false));
+    row.appendChild(el("span", "text-xs font-semibold px-2 py-1 rounded-full", "via marriage"));
+    row.lastChild.style.background = "var(--surface-2)";
+    row.lastChild.style.color = "var(--muted)";
+    row.appendChild(makePersonCard(b, null, false));
+    out.appendChild(row);
+    return;
+  }
+
+  const pathA = getPathToAncestor(a, lca.lca).reverse().slice(1);
+  const pathB = getPathToAncestor(b, lca.lca).reverse().slice(1);
+
+  const treeWrap = el("div", "w-full flex flex-col items-center");
+  // Common Ancestor Node
+  const topBox = el("div", "w-full max-w-[210px]");
+  topBox.appendChild(makePersonCard(lca.lca, "Common Ancestor", lca.lca === state.selectedId));
+  treeWrap.appendChild(topBox);
+
+  // Vertical stem down from Common Ancestor
+  const stem = el("div", "w-0.5 h-6", "");
+  stem.style.background = "var(--line)";
+  treeWrap.appendChild(stem);
+
+  // Horizontal bridge + two columns
+  const cols = el("div", "w-full max-w-2xl grid grid-cols-2 gap-4 sm:gap-8 relative pt-5");
+  const bridge = el("div", "absolute top-0 left-1/4 right-1/4 h-0.5", "");
+  bridge.style.background = "var(--line)";
+  cols.appendChild(bridge);
+
+  const buildBranchCol = (ids) => {
+    const col = el("div", "flex flex-col items-center relative");
+    const topDrop = el("div", "absolute -top-5 w-0.5 h-5", "");
+    topDrop.style.background = "var(--line)";
+    col.appendChild(topDrop);
+
+    if (!ids.length) {
+      const note = el("div", "text-xs italic px-2 py-2 text-center", "Direct ancestor");
+      note.style.color = "var(--muted)";
+      col.appendChild(note);
+      return col;
+    }
+
+    ids.forEach((id, idx) => {
+      if (idx > 0) {
+        const seg = el("div", "w-0.5 h-4", "");
+        seg.style.background = "var(--line)";
+        col.appendChild(seg);
+      }
+      const box = el("div", "w-full max-w-[210px]");
+      box.appendChild(makePersonCard(id, null, id === state.selectedId));
+      col.appendChild(box);
+    });
+    return col;
+  };
+
+  cols.appendChild(buildBranchCol(pathA));
+  cols.appendChild(buildBranchCol(pathB));
+  treeWrap.appendChild(cols);
+  out.appendChild(treeWrap);
+}
+
+/* ---- Right-Hand Detail Panel ---- */
+function chipList(ids) {
+  const wrap = el("div", "flex flex-wrap gap-1.5");
+  ids.forEach((id) => {
+    const b = el("button", "text-xs font-medium px-2.5 py-1 rounded-full border transition-colors hover:opacity-80", PEOPLE[id].name);
+    b.type = "button";
+    b.dataset.personId = id;
+    b.style.background = "var(--surface-2)";
+    b.style.borderColor = "var(--border)";
+    b.style.color = "var(--fg)";
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function renderPanel() {
+  const id = state.selectedId;
+  const p = PEOPLE[id];
+  const r = rel[id];
+  const body = $("panel-body");
+  body.replaceChildren();
+
+  // Header block
+  const head = el("div", "flex flex-col gap-1 border-b pb-3");
+  head.style.borderColor = "var(--border)";
+  const accentBar = el("div", "flex items-center gap-2");
+  const sw = el("span", "w-1.5 h-6 rounded-full shrink-0");
+  sw.style.background = `var(--b-${p.branch || "immediate"})`;
+  accentBar.appendChild(sw);
+  accentBar.appendChild(el("h2", "font-display font-bold text-xl leading-tight", p.name));
+  head.appendChild(accentBar);
+
+  if (p.born) {
+    const born = el("p", "text-xs font-medium pl-3.5 tabular-nums", "Born " + fmtDate(p.born));
+    born.style.color = "var(--muted)";
+    head.appendChild(born);
+  }
+  body.appendChild(head);
+
+  // Relationships badges
+  const relBox = el("div", "flex flex-col gap-2");
+  if (id !== "kareena") {
+    const rk = getRelation("kareena", id);
+    const pill = el("div", "text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2");
+    pill.style.background = "var(--surface-2)";
+    pill.appendChild(el("span", "", "To Kareena"));
+    pill.firstChild.style.color = "var(--muted)";
+    pill.appendChild(el("strong", "", rk.label));
+    relBox.appendChild(pill);
+  }
+  if (state.focusId !== "kareena" && state.focusId !== id) {
+    const rf = getRelation(state.focusId, id);
+    const pill = el("div", "text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2");
+    pill.style.background = "var(--surface-2)";
+    pill.appendChild(el("span", "truncate", "To " + PEOPLE[state.focusId].name.split(" ")[0]));
+    pill.firstChild.style.color = "var(--muted)";
+    pill.appendChild(el("strong", "shrink-0", rf.label));
+    relBox.appendChild(pill);
+  }
+  if (relBox.children.length) body.appendChild(relBox);
+
+  // Action button: focus circle on selected person
+  if (state.focusId !== id) {
+    const focusBtn = el("button", "w-full px-3 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90", `Focus Circle View on ${p.name.split(" ")[0]}`);
+    focusBtn.type = "button";
+    focusBtn.style.background = "var(--accent)";
+    focusBtn.style.color = "var(--accent-fg)";
+    focusBtn.addEventListener("click", () => {
+      state.focusId = id;
+      setMode("circle");
+      renderPanel();
+    });
+    body.appendChild(focusBtn);
+  }
+
+  // Family lists
+  const addField = (label, node) => {
+    const f = el("div", "flex flex-col gap-1.5");
+    const lbl = el("div", "text-[11px] font-bold uppercase tracking-wider", label);
+    lbl.style.color = "var(--muted)";
+    f.appendChild(lbl);
+    f.appendChild(node);
+    body.appendChild(f);
+  };
+
+  if (r.parents.length) addField("Parents", chipList(r.parents));
+  if (r.spouse) addField("Spouse", chipList([r.spouse]));
+  if (r.siblings.length) addField("Siblings", chipList(r.siblings));
+  if (r.children.length) addField("Children", chipList(r.children));
+
+  if (p.note) {
+    const noteEl = el("p", "text-xs leading-relaxed p-2.5 rounded-lg border", p.note);
+    noteEl.style.borderColor = "var(--border)";
+    noteEl.style.color = "var(--muted)";
+    addField("Notes", noteEl);
+  }
+}
+
+/* ============================================================================
+   6. EVENT LISTENERS & INIT
+============================================================================ */
+document.addEventListener("click", (e) => {
+  const personBtn = e.target.closest("[data-person-id]");
+  if (personBtn) {
+    selectPerson(personBtn.dataset.personId);
+    return;
+  }
+  const branchBtn = e.target.closest("[data-jump-branch]");
+  if (branchBtn) {
+    document.querySelectorAll("[data-jump-branch]").forEach((b) => b.dataset.active = "false");
+    branchBtn.dataset.active = "true";
+    selectPerson(branchBtn.dataset.focus, { focus: true, treeKey: branchBtn.dataset.tree });
+  }
+});
+
+$("mode-circle").addEventListener("click", () => setMode("circle"));
+$("mode-tree").addEventListener("click", () => setMode("tree"));
+$("mode-pathfinder").addEventListener("click", () => setMode("pathfinder"));
+
+$("toggle-removed").addEventListener("change", (e) => {
+  state.showRemoved = e.target.checked;
+  renderCircle();
+});
+
+$("btn-reset").addEventListener("click", () => {
+  selectPerson("kareena", { focus: true, treeKey: "immediate" });
+});
+
+$("btn-back").addEventListener("click", () => {
+  if (state.histIdx > 0) {
+    state.histIdx--;
+    selectPerson(state.history[state.histIdx], { skipHistory: true });
+  }
+});
+$("btn-forward").addEventListener("click", () => {
+  if (state.histIdx < state.history.length - 1) {
+    state.histIdx++;
+    selectPerson(state.history[state.histIdx], { skipHistory: true });
+  }
+});
+
+// Tree controls
+["lineage", "family", "all"].forEach((v) => {
+  $("tv-" + v).addEventListener("click", () => {
+    state.treeView = v;
+    state.zoomTouched = false;
+    renderTree();
+  });
+});
+$("z-in").addEventListener("click", () => { state.zoomTouched = true; state.zoom = clamp(state.zoom + 0.15, 0.2, 1.5); applyZoom(); });
+$("z-out").addEventListener("click", () => { state.zoomTouched = true; state.zoom = clamp(state.zoom - 0.15, 0.2, 1.5); applyZoom(); });
+$("z-fit").addEventListener("click", () => {
+  const tr = BUILT_TREES[state.treeKey];
+  state.zoomTouched = true;
+  state.zoom = clamp((vp.clientWidth - 2) / tr.W, 0.2, 1);
+  applyZoom();
+  vp.scrollTo(0, 0);
+});
+
+// Drag to pan tree viewport
+let drag = null;
+vp.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".tree-card")) return;
+  drag = { x: e.clientX, y: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop };
+  vp.classList.add("grabbing");
+});
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  vp.scrollLeft = drag.sl - (e.clientX - drag.x);
+  vp.scrollTop = drag.st - (e.clientY - drag.y);
+});
+window.addEventListener("pointerup", () => { drag = null; vp.classList.remove("grabbing"); });
+
+// Pathfinder selects
+const pfA = $("pf-a"), pfB = $("pf-b");
+pickable.forEach((id) => {
+  const o1 = el("option", "", PEOPLE[id].name); o1.value = id; pfA.appendChild(o1);
+  const o2 = el("option", "", PEOPLE[id].name); o2.value = id; pfB.appendChild(o2);
+});
+pfA.addEventListener("change", () => { state.pfA = pfA.value; renderPathfinder(); });
+pfB.addEventListener("change", () => { state.pfB = pfB.value; renderPathfinder(); });
+$("pf-swap").addEventListener("click", () => {
+  [state.pfA, state.pfB] = [state.pfB, state.pfA];
+  renderPathfinder();
+});
+
+// Search combobox inside right panel
+const searchInput = $("person-search"), searchResults = $("search-results");
+function updateSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  const matches = pickable.filter((id) => !q || PEOPLE[id].name.toLowerCase().includes(q)).slice(0, 40);
+  searchResults.replaceChildren();
+  matches.forEach((id) => {
+    const li = el("li", "px-2.5 py-1.5 rounded-lg cursor-pointer hover:opacity-80");
+    li.style.background = "transparent";
+    li.addEventListener("mouseenter", () => li.style.background = "var(--surface-2)");
+    li.addEventListener("mouseleave", () => li.style.background = "transparent");
+    li.appendChild(el("div", "text-sm font-medium", PEOPLE[id].name));
+    const sub = getRelation("kareena", id).label;
+    if (sub && sub !== "Focus") {
+      const s = el("div", "text-xs", sub + " to Kareena");
+      s.style.color = "var(--muted)";
+      li.appendChild(s);
+    }
+    li.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      searchInput.value = "";
+      searchResults.hidden = true;
+      selectPerson(id);
+    });
+    searchResults.appendChild(li);
+  });
+  searchResults.hidden = !matches.length;
+}
+searchInput.addEventListener("input", updateSearch);
+searchInput.addEventListener("focus", updateSearch);
+searchInput.addEventListener("blur", () => setTimeout(() => { searchResults.hidden = true; }, 120));
+
+// Initial render
+$("meta-count").textContent = `${pickable.length} people across the Patel and Chacko families`;
+document.querySelector('[data-jump-branch="immediate"]').dataset.active = "true";
+renderCircle();
+renderPanel();
+updateHistoryButtons();
+</script>
+</body>
+</html>

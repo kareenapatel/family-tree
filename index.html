@@ -1616,22 +1616,26 @@ function renderCircle() {
   pickable.forEach((id) => {
     if (id === fid) return;
     const r = getRelation(fid, id);
-    if (!state.showRemoved && (r.removed || r.former || (r.byMarriage && r.label !== "Spouse" && !r.label.includes("Aunt") && !r.label.includes("Uncle") && !r.label.includes("in-law")))) {
+    const isDirectAuntUncleByMarriage = r.byMarriage && !r.former && (r.label === "Aunt (by marriage)" || r.label === "Aunt / Uncle (by marriage)");
+    const isCurrentSpouse = r.byMarriage && !r.former && r.label === "Spouse";
+
+    if (!state.showRemoved && (r.removed || r.former || (r.byMarriage && !isCurrentSpouse && !isDirectAuntUncleByMarriage))) {
       return;
     }
+
     const lbl = r.label;
     const item = { id, lbl, da: r.da ?? 99, db: r.db ?? 99 };
-    if (["Parent", "Grandparent", "Parent-in-law"].includes(lbl) || lbl.includes("Grandparent")) {
+    if (!r.byMarriage && (lbl === "Parent" || lbl.includes("Grandparent"))) {
       groups.ancestors.push(item);
-    } else if (["Spouse", "Sibling", "Child", "Uncle", "Aunt / Uncle", "Aunt (by marriage)", "Aunt / Uncle (by marriage)", "Sibling-in-law", "Niece / Nephew", "Grandchild"].includes(lbl)) {
+    } else if (isCurrentSpouse || isDirectAuntUncleByMarriage || (!r.byMarriage && ["Sibling", "Child", "Uncle", "Aunt / Uncle", "Niece / Nephew", "Grandchild"].includes(lbl))) {
       groups.immediate.push(item);
-    } else if (lbl.startsWith("1st Cousin") && !lbl.includes("removed")) {
+    } else if (!r.byMarriage && lbl.startsWith("1st Cousin") && !lbl.includes("removed")) {
       groups.firstCousins.push(item);
-    } else if (lbl.startsWith("2nd Cousin") && !lbl.includes("removed")) {
+    } else if (!r.byMarriage && lbl.startsWith("2nd Cousin") && !lbl.includes("removed")) {
       groups.secondCousins.push(item);
-    } else if (lbl.startsWith("3rd Cousin") && !lbl.includes("removed")) {
+    } else if (!r.byMarriage && lbl.startsWith("3rd Cousin") && !lbl.includes("removed")) {
       groups.thirdCousins.push(item);
-    } else if (state.showRemoved || lbl.includes("Cousin")) {
+    } else if (state.showRemoved || (!r.byMarriage && lbl.includes("Cousin"))) {
       groups.extended.push(item);
     }
   });
@@ -1659,7 +1663,7 @@ function renderCircle() {
     { title: "1st Cousins", items: groups.firstCousins },
     { title: "2nd Cousins", items: groups.secondCousins },
     { title: "3rd Cousins", items: groups.thirdCousins },
-    { title: "Extended & Removed", items: groups.extended }
+    { title: "Removed & By Marriage", items: groups.extended }
   ];
 
   sections.forEach((sec) => {

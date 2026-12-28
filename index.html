@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kareena Patel Family Tree</title>
+  <title>Patel &amp; Chacko Family Tree</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -61,6 +61,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       background: var(--bg);
       color: var(--fg);
@@ -109,41 +110,17 @@
       background: var(--accent);
     }
 
-    .branch-tab {
-      position: relative;
-      padding: 0.45rem 0.75rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border-radius: 0.5rem;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .branch-tab:hover { background: var(--surface-2); color: var(--fg); }
-    .branch-tab[data-active="true"] {
-      background: var(--surface-2);
-      color: var(--fg);
-      font-weight: 600;
-    }
-    .branch-swatch {
-      width: 3px;
-      height: 14px;
-      border-radius: 999px;
-      display: inline-block;
-    }
-
     /* Tree viewport */
     .viewport {
       overflow: auto;
-      max-height: 70vh;
-      min-height: 360px;
+      height: calc(100vh - 250px);
+      max-height: 78vh;
+      min-height: 420px;
       background-color: var(--surface);
       background-image: radial-gradient(var(--border) 1px, transparent 1px);
       background-size: 20px 20px;
       cursor: grab;
+      touch-action: pan-x pan-y;
     }
     .viewport.grabbing { cursor: grabbing; user-select: none; }
     .sizer { position: relative; }
@@ -151,6 +128,9 @@
     .lines { position: absolute; left: 0; top: 0; pointer-events: none; }
     .lines path { fill: none; stroke: var(--line); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .lines path.cross { stroke-dasharray: 5 4; opacity: 0.7; }
+    .lines path.divorced { stroke-dasharray: 3 3; opacity: 0.55; }
+    .lines path.h-edge { stroke: var(--line); stroke-width: 1.8; stroke-dasharray: 2 4; stroke-linecap: round; opacity: 0.85; }
+    .lines path.h-edge-hl { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: none; opacity: 0.9; }
     .lines path.hl-bg { stroke: var(--surface); stroke-width: 6; }
     .lines path.hl-main { stroke: var(--accent); stroke-width: 3; }
     .lines circle { fill: var(--line); }
@@ -174,6 +154,158 @@
     .tree-card.dim { opacity: 0.35; }
     .tree-card.ph { border-style: dashed; color: var(--muted); font-style: italic; }
 
+    /* Horizontal collapsible household node */
+    .h-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 11px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .h-node:hover { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09); }
+    .h-node.ph { border-style: dashed; }
+    .h-node-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 0 9px 9px 0;
+    }
+    .h-node-row {
+      flex: 1 1 0%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 0 14px 0 10px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .h-node-row:hover { background: var(--surface-2); }
+    .h-node-row.ph { color: var(--muted); font-style: italic; }
+    .h-node-row.row-selected {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .h-node-divider {
+      height: 1px;
+      flex-shrink: 0;
+      background: var(--border);
+    }
+    .h-node-divider.divorced {
+      background: transparent;
+      border-top: 1px dashed var(--line);
+    }
+    .h-node-badge {
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      border: 1.5px solid var(--surface);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .h-node-badge:hover { transform: translateY(-50%) scale(1.08); }
+    .h-node-badge.collapsed {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+    .h-node-badge.expanded {
+      background: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    .h-ref-node {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: var(--surface-2);
+      border: 1.5px dashed var(--line);
+      border-left-width: 4px;
+      border-left-style: solid;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .h-ref-node:hover { background: var(--surface); color: var(--fg); }
+
+    /* Focus View vertical columns on wider screens */
+    .focus-columns {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .focus-columns {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 0.85rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+      }
+      .focus-col {
+        flex: 1 1 165px;
+        min-width: 158px;
+      }
+      .focus-col.focus-col-wide {
+        flex: 2.05 1 325px;
+        min-width: 310px;
+      }
+    }
+
+    /* Mobile slide-up detail sheet (< 1024px) */
+    @media (max-width: 1023px) {
+      #detail-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        max-height: 80vh;
+        overflow-y: auto;
+        border-radius: 1.25rem 1.25rem 0 0;
+        border-bottom: none;
+        box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.22);
+        transform: translateY(105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #detail-panel.sheet-open {
+        transform: translateY(0);
+      }
+      body.sheet-open-lock {
+        overflow: hidden;
+      }
+    }
+
     /* Subtle scrollbar */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -181,7 +313,7 @@
 </head>
 <body class="min-h-screen">
   <!-- App Shell -->
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+  <div class="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
 
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3">
@@ -200,14 +332,21 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-display font-bold text-xl sm:text-2xl leading-tight tracking-tight truncate">
-            Kareena Patel Family Tree
+            Patel &amp; Chacko Family Tree
           </h1>
           <p id="meta-count" class="text-xs sm:text-sm truncate" style="color: var(--muted);"></p>
         </div>
       </div>
 
-      <!-- History + Reset -->
-      <div class="flex items-center gap-2">
+      <!-- Viewing As + History + Reset -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-whoami" type="button" title="Switch who you are viewing as"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+                style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+          <svg class="w-4 h-4 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Viewing as <strong id="whoami-label">Kareena</strong></span>
+          <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
         <button id="btn-back" type="button" title="Back" disabled
                 class="p-2 rounded-lg border text-sm disabled:opacity-35 transition-opacity"
                 style="background: var(--surface); border-color: var(--border); color: var(--fg);">
@@ -226,13 +365,13 @@
       </div>
     </header>
 
-    <!-- Main View Tabs -->
-    <div class="border-b flex items-center justify-between gap-2 overflow-x-auto no-scrollbar"
+    <!-- Main View Tabs + Always-Accessible Top Search -->
+    <div class="border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 sm:pb-0"
          style="border-color: var(--border);">
-      <nav class="flex items-center gap-1" role="tablist" aria-label="View modes">
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="View modes">
         <button id="mode-circle" type="button" role="tab" aria-selected="true" class="tab-btn inline-flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-          Circle View
+          Focus View
         </button>
         <button id="mode-tree" type="button" role="tab" aria-selected="false" class="tab-btn inline-flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg>
@@ -243,50 +382,41 @@
           Pathfinder
         </button>
       </nav>
+
+      <!-- Global Search Combobox -->
+      <div class="relative w-full sm:w-72 md:w-80 sm:mb-1.5">
+        <label for="person-search" class="sr-only">Find someone in the family tree</label>
+        <input id="person-search" type="text" autocomplete="off" placeholder="Search anyone by name…"
+               class="w-full pl-9 pr-3 py-1.5 rounded-xl border text-sm"
+               style="background: var(--surface); border-color: var(--border); color: var(--fg);" />
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <ul id="search-results" hidden
+            class="absolute z-40 left-0 right-0 mt-1 rounded-xl border shadow-lg max-h-72 overflow-y-auto p-1"
+            style="background: var(--surface); border-color: var(--border);"></ul>
+      </div>
     </div>
 
-    <!-- Workspace Grid: Main View + Single Selected Detail Panel -->
-    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
+    <!-- Workspace Grid: Main View + Selected Detail Panel (Desktop Sidebar / Mobile Bottom Sheet) -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start pb-16 lg:pb-0">
 
       <!-- Left Main Column -->
       <main class="min-w-0 flex flex-col gap-3">
 
-        <!-- Branch Jump Strip (shared across Circle & Tree) -->
-        <div id="branch-strip" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" class="branch-tab" data-jump-branch="immediate" data-focus="kareena" data-tree="immediate">
-            <span class="branch-swatch" style="background: var(--b-immediate);"></span>Immediate
-          </button>
-          <button type="button" class="branch-tab" data-jump-branch="ansuya" data-focus="ansuya" data-tree="patel">
-            <span class="branch-swatch" style="background: var(--b-ansuya);"></span>Patel · Ansuya
-          </button>
-          <button type="button" class="branch-tab" data-jump-branch="dinesh" data-focus="dinesh" data-tree="patel">
-            <span class="branch-swatch" style="background: var(--b-dinesh);"></span>Patel · Dinesh
-          </button>
-          <button type="button" class="branch-tab" data-jump-branch="annamma" data-focus="annamma" data-tree="chacko">
-            <span class="branch-swatch" style="background: var(--b-annamma);"></span>Chacko · Annamma
-          </button>
-          <button type="button" class="branch-tab" data-jump-branch="cherian" data-focus="chackoC" data-tree="chacko">
-            <span class="branch-swatch" style="background: var(--b-cherian);"></span>Chacko · Cherian
-          </button>
-          <button type="button" class="branch-tab" data-jump-branch="graceamma" data-focus="graceamma" data-tree="chacko">
-            <span class="branch-swatch" style="background: var(--b-graceamma);"></span>Graceamma
-          </button>
-        </div>
-
         <!-- VIEW 1: CIRCLE VIEW -->
-        <section id="view-circle" class="rounded-2xl border p-4 sm:p-5 flex flex-col gap-5"
+        <section id="view-circle" class="rounded-2xl border p-3.5 sm:p-4 flex flex-col gap-3.5"
                  style="background: var(--surface); border-color: var(--border);">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs sm:text-sm" style="color: var(--muted);">
-              Centered on <strong id="circle-focus-label" style="color: var(--fg);">Kareena Patel</strong>. Click anyone to inspect them on the right.
+            <p class="text-xs" style="color: var(--muted);">
+              Centered on <strong id="circle-focus-label" style="color: var(--fg);">Kareena Patel</strong>. Tap or click anyone to inspect their details.
             </p>
-            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none px-2.5 py-1.5 rounded-lg border"
+            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none px-2.5 py-1 rounded-lg border"
                    style="border-color: var(--border); background: var(--surface-2); color: var(--fg);">
               <input id="toggle-removed" type="checkbox" class="rounded accent-slate-700" />
               Show removed &amp; by marriage
             </label>
           </div>
-          <div id="circle-content" class="flex flex-col gap-5"></div>
+          <div id="circle-content" class="focus-columns"></div>
         </section>
 
         <!-- VIEW 2: TREE CHART -->
@@ -294,10 +424,29 @@
                  style="background: var(--surface); border-color: var(--border);">
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-b"
                style="border-color: var(--border); background: var(--surface-2);">
-            <div class="inline-flex rounded-lg p-0.5 border" style="background: var(--surface); border-color: var(--border);">
-              <button type="button" id="tv-lineage" class="px-2.5 py-1 text-xs font-semibold rounded-md">Lineage</button>
-              <button type="button" id="tv-family" class="px-2.5 py-1 text-xs font-semibold rounded-md">Immediate</button>
-              <button type="button" id="tv-all" class="px-2.5 py-1 text-xs font-semibold rounded-md">Everyone</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="tree-select" aria-label="Family tree"
+                      class="px-2.5 py-1 text-xs font-semibold rounded-lg border"
+                      style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+                <option value="immediate">Immediate Tree</option>
+                <option value="patel">Patel Tree</option>
+                <option value="chacko">Chacko Tree</option>
+              </select>
+              <div class="inline-flex rounded-lg p-0.5 border" style="background: var(--surface); border-color: var(--border);">
+                <button type="button" id="tv-lineage" class="px-2.5 py-1 text-xs font-semibold rounded-md">Lineage</button>
+                <button type="button" id="tv-family" class="px-2.5 py-1 text-xs font-semibold rounded-md">Immediate</button>
+                <button type="button" id="tv-all" class="px-2.5 py-1 text-xs font-semibold rounded-md">Everyone</button>
+              </div>
+              <div class="inline-flex rounded-lg p-0.5 border" style="background: var(--surface); border-color: var(--border);" title="Tree orientation">
+                <button type="button" id="to-horizontal" class="px-2.5 py-1 text-xs font-semibold rounded-md">Horizontal</button>
+                <button type="button" id="to-vertical" class="px-2.5 py-1 text-xs font-semibold rounded-md">Vertical</button>
+              </div>
+              <div id="h-expand-controls" class="inline-flex items-center gap-1">
+                <button type="button" id="btn-expand-all" class="px-2 py-1 text-xs font-medium rounded-md border hover:opacity-80"
+                        style="background: var(--surface); border-color: var(--border); color: var(--fg);">Expand all</button>
+                <button type="button" id="btn-collapse-all" class="px-2 py-1 text-xs font-medium rounded-md border hover:opacity-80"
+                        style="background: var(--surface); border-color: var(--border); color: var(--fg);">Collapse</button>
+              </div>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" id="z-out" class="px-2.5 py-1 text-xs font-semibold rounded-md border" style="background: var(--surface); border-color: var(--border);">&minus;</button>
@@ -311,10 +460,10 @@
               <div id="tree-stage" class="stage"></div>
             </div>
           </div>
-          <div class="px-3 py-2 text-xs flex flex-wrap gap-x-4 gap-y-1 border-t"
+          <div id="tree-hint" class="px-3 py-2 text-xs flex flex-wrap gap-x-4 gap-y-1 border-t"
                style="border-color: var(--border); color: var(--muted);">
+            <span>Tap a numbered badge on any card to expand or collapse that branch.</span>
             <span>Drag or scroll to pan.</span>
-            <span>Dashed lines connect shared branches across families.</span>
           </div>
         </section>
 
@@ -343,24 +492,81 @@
         </section>
       </main>
 
-      <!-- Single Right-Hand Selected Person Panel -->
+      <!-- Mobile Sheet Backdrop -->
+      <div id="detail-backdrop" hidden class="lg:hidden fixed inset-0 z-40" style="background: rgba(15, 23, 42, 0.42);"></div>
+
+      <!-- Selected Person Panel (Desktop Sticky Sidebar / Mobile Bottom Sheet) -->
       <aside id="detail-panel" class="rounded-2xl border p-4 sm:p-5 lg:sticky lg:top-4 flex flex-col gap-4"
              style="background: var(--surface); border-color: var(--border);">
-        <!-- Search Combobox -->
-        <div class="relative">
-          <label for="person-search" class="sr-only">Jump to someone else</label>
-          <input id="person-search" type="text" autocomplete="off" placeholder="Jump to someone else…"
-                 class="w-full pl-9 pr-3 py-2 rounded-xl border text-sm"
-                 style="background: var(--surface-2); border-color: var(--border); color: var(--fg);" />
-          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
-               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <ul id="search-results" hidden
-              class="absolute z-30 left-0 right-0 mt-1 rounded-xl border shadow-lg max-h-64 overflow-y-auto p-1"
-              style="background: var(--surface); border-color: var(--border);"></ul>
+        <!-- Mobile Drag Handle & Close Bar -->
+        <div class="lg:hidden flex items-center justify-between -mt-1 pb-2 border-b" style="border-color: var(--border);">
+          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--muted);">Person Details</span>
+          <button id="btn-close-sheet" type="button" aria-label="Close details"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border"
+                  style="background: var(--surface-2); border-color: var(--border); color: var(--fg);">
+            Done
+          </button>
         </div>
-
         <div id="panel-body" class="flex flex-col gap-4"></div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Selected-Person Bar -->
+  <div id="mobile-bar" class="lg:hidden fixed inset-x-3 bottom-3 z-30">
+    <button id="btn-open-sheet" type="button"
+            class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border shadow-lg text-left"
+            style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="mobile-bar-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-immediate);"></span>
+        <div class="min-w-0">
+          <div id="mobile-bar-name" class="text-sm font-semibold truncate">Kareena Patel</div>
+          <div id="mobile-bar-rel" class="text-xs truncate" style="color: var(--muted);">Tap to view details</div>
+        </div>
+      </div>
+      <span class="text-xs font-semibold px-2.5 py-1 rounded-lg shrink-0"
+            style="background: var(--surface-2); color: var(--fg);">Details &uarr;</span>
+    </button>
+  </div>
+
+  <!-- "Who are you?" Personalization Modal -->
+  <div id="whoami-modal" hidden role="dialog" aria-modal="true" aria-labelledby="whoami-title"
+       class="fixed inset-0 z-50 flex items-center justify-center p-4"
+       style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);">
+    <div class="w-full max-w-md rounded-2xl border shadow-2xl p-5 flex flex-col gap-4 max-h-[85vh]"
+         style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="whoami-title" class="font-display font-bold text-xl leading-tight">Who are you?</h2>
+          <p class="text-xs sm:text-sm mt-1" style="color: var(--muted);">
+            Select yourself to personalize relationships, cousins, and paths from your perspective.
+          </p>
+        </div>
+        <button id="whoami-close" type="button" aria-label="Close"
+                class="p-1.5 rounded-lg border hover:opacity-80 shrink-0"
+                style="background: var(--surface-2); border-color: var(--border); color: var(--fg);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="relative">
+        <input id="whoami-search" type="text" autocomplete="off" placeholder="Type your name…"
+               class="w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm"
+               style="background: var(--surface-2); border-color: var(--border); color: var(--fg);" />
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+
+      <ul id="whoami-list" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-1 min-h-[180px] max-h-[340px]"></ul>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
+        <span class="text-xs" style="color: var(--muted);">You can switch anytime in the header.</span>
+        <button id="whoami-skip" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 shrink-0"
+                style="background: var(--surface-2); border-color: var(--border); color: var(--fg);">
+          Browse as Kareena
+        </button>
+      </div>
     </div>
   </div>
 
@@ -573,8 +779,9 @@ const PEOPLE = {
   shancy:      { name: "Shancy", branch: "annamma" },
 
   // Chacko - Cherian Chacko's side & Graceamma's branch
-  sharedGGF:     { name: "Shared Great-Grandfather", ph: true, branch: "cherian", note: "Shared ancestor linking Iype Cherian and Graceamma's father." },
-  graceammaDad:  { name: "Graceamma's Father", ph: true, branch: "graceamma", note: "First cousin of Cherian Chacko." },
+  sharedGGF:     { name: "Cherian Ancestor", ph: true, branch: "cherian", note: "Father of brothers Iype Cherian and Graceamma's grandfather." },
+  graceammaGF:   { name: "Graceamma's Grandfather", ph: true, branch: "graceamma", note: "Brother of Iype Cherian (Anita Chacko's grandfather)." },
+  graceammaDad:  { name: "Graceamma's Father", ph: true, branch: "graceamma", note: "First cousin of Cherian Chacko (Anita Chacko's father)." },
   graceamma:     { name: "Graceamma", branch: "graceamma" },
   samachan:      { name: "Samachan", branch: "graceamma" },
   sunny:         { name: "Sunny (Samuel)", branch: "graceamma" },
@@ -648,10 +855,10 @@ const PEOPLE = {
 /* ============================================================================
    2. TREE STRUCTURES
 ============================================================================ */
-const u = (people, kids = [], blood = 0, side = null) => ({ people, kids, blood, side });
+const u = (people, kids = [], blood = 0, side = null, divorced = false) => ({ people, kids, blood, side, divorced });
 
 const DINESH_ANSUYA = u(["ansuya", "dinesh"], [
-  u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1),
+  u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1, null, true),
   u(["anita", "nayan"],    [u(["sonia"]), u(["kareena"])], 1),
   u(["deepali", "amit"],   [u(["krishan"]), u(["aryana"])], 1)
 ], 0);
@@ -725,6 +932,12 @@ const LALLUBHAI = u(["vasthabhai", "fatherVardha"], [
   ], 0)
 ], 0);
 
+const KABHAI_PATEL = (() => {
+  const kNode = u(["kabhai", "divaliben"], [CHHAGANLAL], 0);
+  CHHAGANLAL.bloodBy = new Map([[kNode, 1]]);
+  return u(["harjibhai", "motherKabhai"], [kNode], 0);
+})();
+
 const CHACKO_ANNAMMA = u(["annamma", "chackoC"], [
   u(["anita", "nayan"], [u(["sonia"]), u(["kareena"])], 0),
   u(["ben", "marisa"], [], 0)
@@ -757,11 +970,13 @@ const DANIEL = u(["daniel", "aleyammaD"], [
   u(["pennamma"], [u(["shibuP"]), u(["shiny"]), u(["shancy"])])
 ]);
 
-const GRACEAMMA_BRANCH = u(["graceammaDad"], [
-  u(["graceamma", "samachan"], [
-    u(["sunny", "annS"], [u(["alexanderS"]), u(["angelinaS"]), u(["israelS"]), u(["eliasS"])], 0),
-    u(["jensy", "chrisJ"], [u(["joshuaJ"]), u(["hannahJ"])], 0),
-    u(["justinG", "nizy"], [u(["eliG"]), u(["judeG"])], 0)
+const GRACEAMMA_BRANCH = u(["graceammaGF"], [
+  u(["graceammaDad"], [
+    u(["graceamma", "samachan"], [
+      u(["sunny", "annS"], [u(["alexanderS"]), u(["angelinaS"]), u(["israelS"]), u(["eliasS"])], 0),
+      u(["jensy", "chrisJ"], [u(["joshuaJ"]), u(["hannahJ"])], 0),
+      u(["justinG", "nizy"], [u(["eliG"]), u(["judeG"])], 0)
+    ], 0)
   ], 0)
 ], 0);
 
@@ -799,14 +1014,46 @@ const IYPE = u(["sharedGGF"], [IYPE_BRANCH, GRACEAMMA_BRANCH], 0);
 
 const IMMEDIATE = (() => {
   const shared = u(["nayan", "anita"], [u(["sonia"]), u(["kareena"])], 0);
-  const A = u(["ansuya", "dinesh"], [
-    u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1),
+  const ansuyaDinesh = u(["ansuya", "dinesh"], [
+    u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1, null, true),
     u(["deepali", "amit"],   [u(["krishan"]), u(["aryana"])], 1),
     shared
   ], 0);
-  const B = u(["annamma", "chackoC"], [shared, u(["ben", "marisa"], [], 0)], 0);
-  shared.bloodBy = new Map([[B, 1]]);
-  return { root: A, attach: [B] };
+  const chackoAnnamma = u(["annamma", "chackoC"], [
+    shared,
+    u(["ben", "marisa"], [], 0)
+  ], 0);
+  shared.bloodBy = new Map([[chackoAnnamma, 1]]);
+
+  // Patel - Ansuya's full ancestor line
+  const ansuyaLine = u(["jadav"], [
+    u(["hetta", "narottam"], [
+      u(["maniben", "ranchhod"], [ansuyaDinesh], 1, "mathur")
+    ], 1)
+  ]);
+
+  // Patel - Dinesh's full paternal & maternal ancestor lines
+  const chhaganlalImm = u(["chhaganlal", "kashiba"], [ansuyaDinesh], 0);
+  ansuyaDinesh.bloodBy = new Map([[chhaganlalImm, 1]]);
+  const dineshPatLine = u(["vasthabhai", "fatherVardha"], [
+    u(["vardha", "motherLallubhai"], [
+      u(["lallubhai", "kankuba"], [chhaganlalImm], 0)
+    ], 0)
+  ], 0);
+  const kabhaiImm = u(["kabhai", "divaliben"], [chhaganlalImm], 0);
+  chhaganlalImm.bloodBy = new Map([[kabhaiImm, 1]]);
+  const dineshMatLine = u(["harjibhai", "motherKabhai"], [kabhaiImm], 0);
+
+  // Chacko - Annamma's & Cherian's full ancestor lines
+  const annammaLine = u(["daniel", "aleyammaD"], [chackoAnnamma], 0);
+  const iypeImm = u(["iype", "annammaCh"], [chackoAnnamma], 0);
+  chackoAnnamma.bloodBy = new Map([[iypeImm, 1]]);
+  const cherianLine = u(["sharedGGF"], [iypeImm], 0);
+
+  return {
+    root: ansuyaLine,
+    attach: [dineshPatLine, dineshMatLine, annammaLine, cherianLine]
+  };
 })();
 
 const TREES_DEF = {
@@ -895,7 +1142,7 @@ function buildTree(root, attach) {
   const edges = [];
   units.forEach((x) => {
     const couple = x.people.length > 1;
-    if (couple) edges.push({ u: x, kind: "link", d: `M${x.x + CARD_W} ${x.y + CARD_H / 2}H${x.x + CARD_W + COUPLE_GAP}` });
+    if (couple) edges.push({ u: x, kind: "link", divorced: !!x.divorced, d: `M${x.x + CARD_W} ${x.y + CARD_H / 2}H${x.x + CARD_W + COUPLE_GAP}` });
     if (x.side) edges.push({ u: x, kind: "side", d: `M${sideX(x) + CARD_W / 2} ${x.y - ROW_GAP}V${x.y}` });
     if (!x.kids.length) return;
     const ax = couple ? x.x + CARD_W + COUPLE_GAP / 2 : x.x + CARD_W / 2;
@@ -934,7 +1181,7 @@ function lineageTree(tr, id, close) {
   (function down(x) { x.kids.forEach((k) => { keep.add(k); link(x, k); if (!close) down(k); }); })(U);
 
   const cl = new Map();
-  keep.forEach((x) => cl.set(x, { people: x.people, blood: x.blood, side: keepSide.has(x) ? x.side : null, kids: [] }));
+  keep.forEach((x) => cl.set(x, { people: x.people, blood: x.blood, side: keepSide.has(x) ? x.side : null, divorced: !!x.divorced, kids: [] }));
   keep.forEach((p) => {
     const ks = links.filter((l) => l[0] === p).map((l) => l[1]).sort((a, b) => p.kids.indexOf(a) - p.kids.indexOf(b));
     cl.get(p).kids = ks.map((k) => cl.get(k));
@@ -960,13 +1207,18 @@ Object.keys(TREES_DEF).forEach((k) => {
    4. RELATIONSHIP GRAPH & CALCULATOR
 ============================================================================ */
 const rel = {};
-Object.keys(PEOPLE).forEach((id) => { rel[id] = { parents: [], spouse: null, siblings: [], children: [] }; });
+Object.keys(PEOPLE).forEach((id) => { rel[id] = { parents: [], spouse: null, formerSpouse: null, siblings: [], children: [] }; });
 const addUnique = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
 
 Object.values(BUILT_TREES).forEach((T) => T.units.forEach((x) => {
   if (x.people.length > 1) {
-    rel[x.people[0]].spouse = x.people[1];
-    rel[x.people[1]].spouse = x.people[0];
+    if (x.divorced) {
+      rel[x.people[0]].formerSpouse = x.people[1];
+      rel[x.people[1]].formerSpouse = x.people[0];
+    } else {
+      rel[x.people[0]].spouse = x.people[1];
+      rel[x.people[1]].spouse = x.people[0];
+    }
   }
   if (x.side) {
     const sp = x.people[1 - x.blood];
@@ -1067,6 +1319,7 @@ function formatBloodLabel(da, db, targetId) {
 function getRelation(focusId, targetId, checkSpouse = true) {
   if (focusId === targetId) return { label: "Focus", removed: false, byMarriage: false };
   if (rel[focusId]?.spouse === targetId) return { label: "Spouse", removed: false, byMarriage: true };
+  if (rel[focusId]?.formerSpouse === targetId) return { label: "Former Spouse", removed: false, byMarriage: true, former: true };
 
   // Explicit Uncle labels relative to Kareena
   if (focusId === "kareena" && ["rajesh1", "amit", "ben"].includes(targetId)) {
@@ -1090,6 +1343,15 @@ function getRelation(focusId, targetId, checkSpouse = true) {
         return { label: via.label + " (by marriage)", removed: via.removed, byMarriage: true };
       }
     }
+    const tfsp = rel[targetId]?.formerSpouse;
+    if (tfsp) {
+      const via = getRelation(focusId, tfsp, false);
+      if (via && via.label !== "Connected by marriage") {
+        if (via.label === "Uncle") return { label: "Former Aunt (by marriage)", removed: false, byMarriage: true, former: true };
+        if (via.label === "Aunt / Uncle") return { label: "Former Aunt / Uncle", removed: false, byMarriage: true, former: true };
+        return { label: "Former " + via.label + " (by marriage)", removed: via.removed, byMarriage: true, former: true };
+      }
+    }
     const fsp = rel[focusId]?.spouse;
     if (fsp) {
       const via = getRelation(fsp, targetId, false);
@@ -1097,6 +1359,15 @@ function getRelation(focusId, targetId, checkSpouse = true) {
         if (via.label === "Parent") return { label: "Parent-in-law", removed: false, byMarriage: true };
         if (via.label === "Sibling") return { label: "Sibling-in-law", removed: false, byMarriage: true };
         return { label: via.label + " (in-law)", removed: via.removed, byMarriage: true };
+      }
+    }
+    const ffsp = rel[focusId]?.formerSpouse;
+    if (ffsp) {
+      const via = getRelation(ffsp, targetId, false);
+      if (via && via.label !== "Connected by marriage") {
+        if (via.label === "Parent") return { label: "Former Parent-in-law", removed: false, byMarriage: true, former: true };
+        if (via.label === "Sibling") return { label: "Former Sibling-in-law", removed: false, byMarriage: true, former: true };
+        return { label: "Former " + via.label + " (in-law)", removed: via.removed, byMarriage: true, former: true };
       }
     }
   }
@@ -1141,19 +1412,40 @@ const fmtDate = (b) => {
   return MON[+m - 1] + (d ? " " + Number(d) + "," : "") + " " + y + q;
 };
 
+const storageGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const storageSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+const urlMe = (() => {
+  try {
+    const m = new URLSearchParams(window.location.search).get("me");
+    return m && PEOPLE[m] && !PEOPLE[m].ph ? m : null;
+  } catch { return null; }
+})();
+const savedMe = storageGet("ft_me_id");
+const initialMe = urlMe || (savedMe && PEOPLE[savedMe] && !PEOPLE[savedMe].ph ? savedMe : "kareena");
+if (urlMe) {
+  storageSet("ft_me_id", urlMe);
+  storageSet("ft_me_seen", "1");
+}
+
 const state = {
   mode: "circle",
-  focusId: "kareena",
-  selectedId: "kareena",
+  meId: initialMe,
+  focusId: initialMe,
+  selectedId: initialMe,
   treeKey: "immediate",
   treeView: "lineage",
+  treeOrient: "horizontal",
+  collapsedUnits: new Set(),
+  collapseInitializedFor: null,
   showRemoved: false,
   zoom: 1,
   zoomTouched: false,
-  pfA: "kareena",
-  pfB: "sunny",
-  history: ["kareena"],
-  histIdx: 0
+  pfA: initialMe,
+  pfB: initialMe === "sunny" ? "kareena" : "sunny",
+  history: [initialMe],
+  histIdx: 0,
+  mobileSheetOpen: false
 };
 
 const pickable = Object.keys(PEOPLE)
@@ -1162,6 +1454,51 @@ const pickable = Object.keys(PEOPLE)
 
 const vp = $("tree-viewport"), sizer = $("tree-sizer"), stage = $("tree-stage");
 const treeCache = new Map();
+let currentRenderedTree = null;
+
+const BRANCH_ORDER = ["immediate", "ansuya", "dinesh", "annamma", "cherian", "graceamma"];
+const branchRank = (id) => {
+  const idx = BRANCH_ORDER.indexOf(PEOPLE[id]?.branch || "immediate");
+  return idx === -1 ? BRANCH_ORDER.length : idx;
+};
+
+const firstName = (id) => (PEOPLE[id]?.name || "").split(" ")[0];
+const isMobileViewport = () => window.innerWidth < 1024;
+
+function updateMeUI() {
+  const fn = firstName(state.meId);
+  $("whoami-label").textContent = fn;
+  $("btn-reset").textContent = `Reset to ${fn}`;
+}
+
+function openMobileSheet() {
+  if (!isMobileViewport()) return;
+  state.mobileSheetOpen = true;
+  $("detail-backdrop").hidden = false;
+  $("detail-panel").classList.add("sheet-open");
+  document.body.classList.add("sheet-open-lock");
+}
+
+function closeMobileSheet() {
+  state.mobileSheetOpen = false;
+  $("detail-backdrop").hidden = true;
+  $("detail-panel").classList.remove("sheet-open");
+  document.body.classList.remove("sheet-open-lock");
+}
+
+function updateMobileBar() {
+  const id = state.selectedId;
+  const p = PEOPLE[id];
+  if (!p) return;
+  $("mobile-bar-dot").style.background = `var(--b-${p.branch || "immediate"})`;
+  $("mobile-bar-name").textContent = p.name;
+  if (id === state.meId) {
+    $("mobile-bar-rel").textContent = "Viewing as you · Tap for family links";
+  } else {
+    const r = getRelation(state.meId, id);
+    $("mobile-bar-rel").textContent = `${r.label} to you`;
+  }
+}
 
 function updateHistoryButtons() {
   $("btn-back").disabled = state.histIdx <= 0;
@@ -1172,7 +1509,11 @@ function selectPerson(id, opts = {}) {
   if (!PEOPLE[id] || !rel[id]) return;
   state.selectedId = id;
   if (opts.focus) state.focusId = id;
-  if (opts.treeKey) state.treeKey = opts.treeKey;
+  if (opts.treeKey && opts.treeKey !== state.treeKey) {
+    state.treeKey = opts.treeKey;
+    state.zoomTouched = false;
+    state.collapseInitializedFor = null;
+  }
   if (!opts.skipHistory && state.history[state.histIdx] !== id) {
     state.history = state.history.slice(0, state.histIdx + 1);
     state.history.push(id);
@@ -1181,6 +1522,28 @@ function selectPerson(id, opts = {}) {
   updateHistoryButtons();
   renderActiveView();
   renderPanel();
+  updateMobileBar();
+  if (opts.openSheet && isMobileViewport()) openMobileSheet();
+}
+
+function setMe(id) {
+  if (!PEOPLE[id] || PEOPLE[id].ph) return;
+  state.meId = id;
+  state.focusId = id;
+  state.selectedId = id;
+  state.pfA = id;
+  if (state.pfB === id) state.pfB = id === "kareena" ? "sunny" : "kareena";
+  state.history = [id];
+  state.histIdx = 0;
+  state.zoomTouched = false;
+  state.collapseInitializedFor = null;
+  storageSet("ft_me_id", id);
+  storageSet("ft_me_seen", "1");
+  updateMeUI();
+  updateHistoryButtons();
+  renderActiveView();
+  renderPanel();
+  updateMobileBar();
 }
 
 function setMode(mode) {
@@ -1189,7 +1552,7 @@ function setMode(mode) {
     $("mode-" + m).setAttribute("aria-selected", String(m === mode));
     $("view-" + m).hidden = m !== mode;
   });
-  $("branch-strip").hidden = mode === "pathfinder";
+  if (mode === "tree") state.zoomTouched = false;
   renderActiveView();
 }
 
@@ -1200,9 +1563,10 @@ function renderActiveView() {
 }
 
 /* ---- Card builder for Circle & Pathfinder ---- */
-function makePersonCard(id, sublabel, isSelected = false) {
+function makePersonCard(id, sublabel, isSelected = false, compact = false) {
   const p = PEOPLE[id];
-  const btn = el("button", "b-card-bar w-full text-left px-3 py-2 rounded-xl border transition-all hover:shadow-sm" + (isSelected ? " card-selected" : ""));
+  const padCls = compact ? "px-2 py-1 rounded-lg" : "px-3 py-2 rounded-xl";
+  const btn = el("button", `b-card-bar w-full text-left ${padCls} border transition-all hover:shadow-sm` + (isSelected ? " card-selected" : ""));
   btn.type = "button";
   btn.dataset.personId = id;
   btn.dataset.branch = p.branch || "immediate";
@@ -1210,10 +1574,10 @@ function makePersonCard(id, sublabel, isSelected = false) {
   btn.style.borderColor = "var(--border)";
   btn.style.color = "var(--fg)";
 
-  const nameEl = el("div", "text-sm font-semibold leading-snug truncate", p.name);
+  const nameEl = el("div", compact ? "text-xs font-semibold leading-tight truncate" : "text-sm font-semibold leading-snug truncate", p.name);
   btn.appendChild(nameEl);
   if (sublabel) {
-    const subEl = el("div", "text-xs leading-tight mt-0.5 truncate", sublabel);
+    const subEl = el("div", compact ? "text-[10px] leading-tight mt-0.5 truncate" : "text-xs leading-tight mt-0.5 truncate", sublabel);
     subEl.style.color = "var(--muted)";
     btn.appendChild(subEl);
   }
@@ -1232,54 +1596,113 @@ function renderCircle() {
     immediate: [],
     firstCousins: [],
     secondCousins: [],
+    thirdCousins: [],
     extended: []
+  };
+
+  const immediateRank = {
+    "Spouse": 0,
+    "Sibling": 1,
+    "Child": 2,
+    "Uncle": 3,
+    "Aunt / Uncle": 3,
+    "Aunt (by marriage)": 4,
+    "Aunt / Uncle (by marriage)": 4,
+    "Sibling-in-law": 5,
+    "Niece / Nephew": 6,
+    "Grandchild": 7
   };
 
   pickable.forEach((id) => {
     if (id === fid) return;
     const r = getRelation(fid, id);
-    if (!state.showRemoved && (r.removed || (r.byMarriage && r.label !== "Spouse" && !r.label.includes("Aunt") && !r.label.includes("Uncle") && !r.label.includes("in-law")))) {
+    if (!state.showRemoved && (r.removed || r.former || (r.byMarriage && r.label !== "Spouse" && !r.label.includes("Aunt") && !r.label.includes("Uncle") && !r.label.includes("in-law")))) {
       return;
     }
     const lbl = r.label;
+    const item = { id, lbl, da: r.da ?? 99, db: r.db ?? 99 };
     if (["Parent", "Grandparent", "Parent-in-law"].includes(lbl) || lbl.includes("Grandparent")) {
-      groups.ancestors.push({ id, lbl });
+      groups.ancestors.push(item);
     } else if (["Spouse", "Sibling", "Child", "Uncle", "Aunt / Uncle", "Aunt (by marriage)", "Aunt / Uncle (by marriage)", "Sibling-in-law", "Niece / Nephew", "Grandchild"].includes(lbl)) {
-      groups.immediate.push({ id, lbl });
+      groups.immediate.push(item);
     } else if (lbl.startsWith("1st Cousin") && !lbl.includes("removed")) {
-      groups.firstCousins.push({ id, lbl });
+      groups.firstCousins.push(item);
     } else if (lbl.startsWith("2nd Cousin") && !lbl.includes("removed")) {
-      groups.secondCousins.push({ id, lbl });
+      groups.secondCousins.push(item);
+    } else if (lbl.startsWith("3rd Cousin") && !lbl.includes("removed")) {
+      groups.thirdCousins.push(item);
     } else if (state.showRemoved || lbl.includes("Cousin")) {
-      groups.extended.push({ id, lbl });
+      groups.extended.push(item);
     }
   });
+
+  const byLineage = (tieBreak) => (a, b) => {
+    const bd = branchRank(a.id) - branchRank(b.id);
+    if (bd !== 0) return bd;
+    if (tieBreak) {
+      const td = tieBreak(a, b);
+      if (td !== 0) return td;
+    }
+    return PEOPLE[a.id].name.localeCompare(PEOPLE[b.id].name);
+  };
+
+  groups.ancestors.sort(byLineage((a, b) => a.da - b.da));
+  groups.immediate.sort(byLineage((a, b) => (immediateRank[a.lbl] ?? 99) - (immediateRank[b.lbl] ?? 99)));
+  groups.firstCousins.sort(byLineage());
+  groups.secondCousins.sort(byLineage());
+  groups.thirdCousins.sort(byLineage());
+  groups.extended.sort(byLineage((a, b) => a.lbl.localeCompare(b.lbl)));
 
   const sections = [
     { title: "Ancestors", items: groups.ancestors },
     { title: "Immediate Family", items: groups.immediate },
     { title: "1st Cousins", items: groups.firstCousins },
     { title: "2nd Cousins", items: groups.secondCousins },
+    { title: "3rd Cousins", items: groups.thirdCousins },
     { title: "Extended & Removed", items: groups.extended }
   ];
 
   sections.forEach((sec) => {
     if (!sec.items.length) return;
-    const wrap = el("div", "flex flex-col gap-2");
-    const hdr = el("div", "flex items-center gap-2");
-    hdr.appendChild(el("h3", "text-xs font-bold uppercase tracking-wider", sec.title));
+    const isWide = sec.items.length > 20;
+    const wrap = el("div", "focus-col flex flex-col gap-2 rounded-xl p-2.5 border" + (isWide ? " focus-col-wide" : ""));
+    wrap.style.background = "var(--bg)";
+    wrap.style.borderColor = "var(--border)";
+
+    const hdr = el("div", "flex items-center justify-between gap-2 pb-1 border-b");
+    hdr.style.borderColor = "var(--border)";
+    hdr.appendChild(el("h3", "text-[11px] font-bold uppercase tracking-wider truncate", sec.title));
     hdr.firstChild.style.color = "var(--muted)";
-    hdr.appendChild(el("span", "text-xs px-1.5 py-0.5 rounded-full font-medium", String(sec.items.length)));
+    hdr.appendChild(el("span", "text-[10px] px-1.5 py-0.5 rounded-full font-semibold shrink-0", String(sec.items.length)));
     hdr.lastChild.style.background = "var(--surface-2)";
     hdr.lastChild.style.color = "var(--muted)";
     wrap.appendChild(hdr);
 
-    const grid = el("div", "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2");
-    const hideSub = sec.title === "1st Cousins" || sec.title === "2nd Cousins";
-    sec.items.forEach(({ id, lbl }) => {
-      grid.appendChild(makePersonCard(id, hideSub ? null : lbl, id === state.selectedId));
+    const groupsWrap = el("div", "flex flex-col gap-2.5");
+    const hideSub = sec.title === "1st Cousins" || sec.title === "2nd Cousins" || sec.title === "3rd Cousins";
+
+    // Partition sorted items into contiguous color/lineage clusters for clear visual separation
+    const clusters = [];
+    sec.items.forEach((item) => {
+      const br = PEOPLE[item.id]?.branch || "immediate";
+      const last = clusters[clusters.length - 1];
+      if (last && last.branch === br) last.items.push(item);
+      else clusters.push({ branch: br, items: [item] });
     });
-    wrap.appendChild(grid);
+
+    clusters.forEach((cluster, idx) => {
+      const gridCls = isWide
+        ? "grid grid-cols-2 gap-1.5"
+        : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5";
+      const grid = el("div", gridCls + (idx > 0 ? " pt-2.5 border-t" : ""));
+      if (idx > 0) grid.style.borderColor = "var(--border)";
+      cluster.items.forEach(({ id, lbl }) => {
+        grid.appendChild(makePersonCard(id, hideSub ? null : lbl, id === state.selectedId, true));
+      });
+      groupsWrap.appendChild(grid);
+    });
+
+    wrap.appendChild(groupsWrap);
     container.appendChild(wrap);
   });
 
@@ -1288,7 +1711,11 @@ function renderCircle() {
   }
 }
 
-/* ---- Tree Chart View ---- */
+/* ---- Tree Chart View (Horizontal Collapsible + Vertical) ---- */
+const H_CARD_W = 224, H_CARD_H_1 = 44, H_CARD_H_2 = 68, H_CARD_H_SIDE = 92, H_REF_H = 34;
+const H_COL_GAP = 76, H_ROW_GAP = 12, H_TREE_GAP = 36, H_PAD = 36;
+const unitKey = (x) => x.people.join("+");
+
 function locateInTree(tr, id) {
   let U = tr.units.find((x) => x.people.includes(id));
   if (U) return { U, side: false };
@@ -1296,13 +1723,351 @@ function locateInTree(tr, id) {
   return U ? { U, side: true } : null;
 }
 
-function renderTree() {
+function getTreeRoots(tr) {
+  const roots = tr.units.filter((x) => !x.parents || !x.parents.length);
+  return roots.length ? roots : tr.units.slice(0, 1);
+}
+
+function getSelectedUnitPathKeys(tr, selectedId) {
+  const keys = new Set();
+  const loc = locateInTree(tr, selectedId);
+  if (!loc) return keys;
+  const q = [loc.U];
+  while (q.length) {
+    const cur = q.shift();
+    const k = unitKey(cur);
+    if (keys.has(k)) continue;
+    keys.add(k);
+    (cur.parents || []).forEach((p) => q.push(p));
+  }
+  return keys;
+}
+
+function initSmartHorizontalCollapse(tr, keySig) {
+  state.collapsedUnits.clear();
+  state.collapseInitializedFor = keySig;
+  if (state.treeView !== "all" || tr.units.length <= 30) return;
+  const keepExpanded = getSelectedUnitPathKeys(tr, state.selectedId);
+  const visited = new Set();
+  const walk = (u, depth) => {
+    const k = unitKey(u);
+    if (visited.has(k)) return;
+    visited.add(k);
+    if (u.kids && u.kids.length) {
+      if (depth >= 2 && !keepExpanded.has(k)) {
+        state.collapsedUnits.add(k);
+      }
+      u.kids.forEach((c) => walk(c, depth + 1));
+    }
+  };
+  getTreeRoots(tr).forEach((r) => walk(r, 0));
+}
+
+function getVisiblePeopleForNode(node, selectedId) {
+  const u = node.unit;
+  // When hiding kids on a couple with a single traced bloodline parent, show only that bloodline parent
+  if (node.collapsed && u.people.length > 1 && u.parents && u.parents.length === 1) {
+    const bloodPerson = u.people[bloodIdx(u, u.parents[0])];
+    if (!u.people.includes(selectedId) || selectedId === bloodPerson) {
+      return { people: [bloodPerson], showSide: false };
+    }
+  }
+  return { people: u.people, showSide: Boolean(u.side) };
+}
+
+function hChildRowCenterY(node, parentUnit) {
+  if (node.type === "ref") return node.y + node.h / 2;
+  const u = node.unit;
+  const vis = node.visiblePeople || u.people;
+  const sideOffset = node.showSide ? 24 : 0;
+  const bodyH = node.h - sideOffset;
+  if (vis.length <= 1) return node.y + sideOffset + bodyH / 2;
+  const bIdx = parentUnit ? bloodIdx(u, parentUnit) : u.blood;
+  return node.y + sideOffset + (bIdx === 0 ? bodyH * 0.25 : bodyH * 0.75);
+}
+
+function orderRootsPlanar(tr) {
+  const roots = getTreeRoots(tr);
+  if (roots.length <= 1) return roots;
+
+  const reach = new Map();
+  roots.forEach((r) => {
+    const set = new Set();
+    const walk = (u) => {
+      if (set.has(u)) return;
+      set.add(u);
+      (u.kids || []).forEach(walk);
+    };
+    walk(r);
+    reach.set(r, set);
+  });
+
+  const ordered = [];
+  const seenUnits = new Set();
+  const rootSet = new Set(roots);
+
+  function collectUp(u) {
+    if (seenUnits.has(u)) return;
+    seenUnits.add(u);
+    const ps = (u.parents || []).slice().sort((a, b) => bloodIdx(u, a) - bloodIdx(u, b));
+    if (!ps.length && rootSet.has(u)) {
+      ordered.push(u);
+      return;
+    }
+    ps.forEach(collectUp);
+  }
+
+  const sinks = tr.units
+    .filter((u) => !u.kids || !u.kids.length)
+    .sort((a, b) => {
+      const ca = roots.filter((r) => reach.get(r).has(a)).length;
+      const cb = roots.filter((r) => reach.get(r).has(b)).length;
+      return cb - ca;
+    });
+  sinks.forEach(collectUp);
+  roots.forEach((r) => { if (!ordered.includes(r)) ordered.push(r); });
+  return ordered;
+}
+
+function buildHorizontalLayout(tr, collapsedSet, selectedPathKeys, selectedId) {
+  const roots = orderRootsPlanar(tr);
+  const ownedByKey = new Map();
+  const crossLinks = []; // { parentNode, targetUnit, targetKey }
+
+  function buildNode(u, rootIdx) {
+    const k = unitKey(u);
+    const rawKids = u.kids || [];
+    const collapsed = rawKids.length > 0 && collapsedSet.has(k);
+    const node = { type: "unit", key: k, unit: u, rootIdx, children: [], collapsed, totalKids: rawKids.length };
+    const visInfo = getVisiblePeopleForNode(node, selectedId);
+    node.visiblePeople = visInfo.people;
+    node.showSide = visInfo.showSide;
+    ownedByKey.set(k, node);
+    if (!collapsed) {
+      rawKids.forEach((c) => {
+        const ck = unitKey(c);
+        if (ownedByKey.has(ck)) {
+          crossLinks.push({ parentNode: node, targetUnit: c, targetKey: ck });
+        } else {
+          node.children.push(buildNode(c, rootIdx));
+        }
+      });
+    }
+    return node;
+  }
+
+  const forest = roots.map((r, i) => buildNode(r, i));
+
+  // Compute topological column depth so shared children sit cleanly to the right of BOTH parents
+  const colOf = new Map();
+  function assignBaseCol(node, d) {
+    colOf.set(node.key, Math.max(colOf.get(node.key) || 0, d));
+    node.children.forEach((c) => assignBaseCol(c, d + 1));
+  }
+  forest.forEach((r) => assignBaseCol(r, 0));
+
+  // Align shallower parent tree columns when cross-links connect multiple roots
+  for (let pass = 0; pass < 6; pass++) {
+    crossLinks.forEach(({ parentNode, targetKey }) => {
+      const targetNode = ownedByKey.get(targetKey);
+      if (!targetNode) return;
+      const pCol = colOf.get(parentNode.key) || 0;
+      const tCol = colOf.get(targetKey) || 0;
+      if (pCol + 1 > tCol) {
+        const delta = (pCol + 1) - tCol;
+        const shiftSub = (n) => { colOf.set(n.key, (colOf.get(n.key) || 0) + delta); n.children.forEach(shiftSub); };
+        shiftSub(forest[targetNode.rootIdx]);
+      } else if (pCol + 1 < tCol) {
+        const delta = (tCol - 1) - pCol;
+        const shiftSub = (n) => { colOf.set(n.key, (colOf.get(n.key) || 0) + delta); n.children.forEach(shiftSub); };
+        shiftSub(forest[parentNode.rootIdx]);
+      }
+    });
+  }
+
+  // Normalize min col to 0
+  const minCol = Math.min(...colOf.values(), 0);
+  if (minCol !== 0) {
+    for (const [k, v] of colOf) colOf.set(k, v - minCol);
+  }
+
+  function measureH(node) {
+    node.h = node.showSide ? H_CARD_H_SIDE : node.visiblePeople.length > 1 ? H_CARD_H_2 : H_CARD_H_1;
+    if (!node.children.length) {
+      node.subH = node.h;
+      return;
+    }
+    node.children.forEach(measureH);
+    const kidsH = node.children.reduce((s, c) => s + c.subH, 0) + H_ROW_GAP * (node.children.length - 1);
+    node.subH = Math.max(node.h, kidsH);
+  }
+
+  const nodes = [];
+  const edges = [];
+  let maxX = 0;
+
+  function placeH(node, topY) {
+    const col = colOf.get(node.key) || 0;
+    node.depth = col;
+    node.x = H_PAD + col * (H_CARD_W + H_COL_GAP);
+    node.y = topY + (node.subH - node.h) / 2;
+    maxX = Math.max(maxX, node.x + H_CARD_W + (node.totalKids > 0 ? 18 : 0));
+    nodes.push(node);
+    if (!node.children.length) return;
+    const kidsH = node.children.reduce((s, c) => s + c.subH, 0) + H_ROW_GAP * (node.children.length - 1);
+    let curY = topY + (node.subH - kidsH) / 2;
+    node.children.forEach((c) => {
+      placeH(c, curY);
+      curY += c.subH + H_ROW_GAP;
+    });
+  }
+
+  let cursorY = H_PAD;
+  forest.forEach((rootNode, i) => {
+    measureH(rootNode);
+    if (i > 0) cursorY += H_TREE_GAP;
+    placeH(rootNode, cursorY);
+    cursorY += rootNode.subH;
+  });
+
+  function makeEdgePath(px, py, cx, cy, mx) {
+    const tx = cx - 5; // stop cleanly at arrow tip
+    if (Math.abs(cy - py) < 2) return `M${px} ${py} H${tx}`;
+    const dir = cy > py ? 1 : -1;
+    const r = Math.min(12, Math.abs(cy - py) / 2, Math.abs(mx - px) / 2, Math.abs(tx - mx) / 2);
+    return `M${px} ${py} H${mx - r} Q${mx} ${py} ${mx} ${py + dir * r} V${cy - dir * r} Q${mx} ${cy} ${mx + r} ${cy} H${tx}`;
+  }
+
+  // Build primary edges pointing straight to the blood child's exact row!
+  nodes.forEach((node) => {
+    if (!node.children.length) return;
+    const px = node.x + H_CARD_W + 12;
+    const py = node.y + node.h / 2;
+    const mx = node.x + H_CARD_W + H_COL_GAP * 0.56;
+    node.children.forEach((c) => {
+      const cx = c.x;
+      const cy = hChildRowCenterY(c, node.unit);
+      const hl = selectedPathKeys.has(node.key) && selectedPathKeys.has(c.key);
+      edges.push({ d: makeEdgePath(px, py, cx, cy, mx), cx, cy, hl, cross: false });
+    });
+  });
+
+  // Build cross-parent edges pointing directly into the OTHER spouse's row of the same card!
+  crossLinks.forEach(({ parentNode, targetKey }) => {
+    const targetNode = ownedByKey.get(targetKey);
+    if (!targetNode) return;
+    const px = parentNode.x + H_CARD_W + 12;
+    const py = parentNode.y + parentNode.h / 2;
+    const cx = targetNode.x;
+    const cy = hChildRowCenterY(targetNode, parentNode.unit);
+    const mx = parentNode.x + H_CARD_W + H_COL_GAP * 0.42;
+    const hl = selectedPathKeys.has(parentNode.key) && selectedPathKeys.has(targetNode.key);
+    edges.push({ d: makeEdgePath(px, py, cx, cy, mx), cx, cy, hl, cross: true });
+  });
+
+  const maxBottom = Math.max(...nodes.map((n) => n.y + n.h), cursorY);
+  return {
+    nodes,
+    edges,
+    W: Math.ceil(maxX + H_PAD),
+    H: Math.ceil(maxBottom + H_PAD)
+  };
+}
+
+function renderHorizontalTree(tr) {
+  const pathKeys = getSelectedUnitPathKeys(tr, state.selectedId);
+  const hLayout = buildHorizontalLayout(tr, state.collapsedUnits, pathKeys, state.selectedId);
+
+  const edgePaths = hLayout.edges.map((e) => {
+    const cls = e.hl ? "h-edge-hl" : "h-edge";
+    const arrowFill = e.hl ? "var(--accent)" : "var(--line)";
+    const ax = e.cx - 1;
+    const ay = e.cy;
+    const arrow = `<polygon points="${ax},${ay} ${ax - 6},${ay - 3.5} ${ax - 6},${ay + 3.5}" fill="${arrowFill}" />`;
+    return `<path class="${cls}" d="${e.d}"/>${arrow}`;
+  }).join("");
+
+  stage.style.width = hLayout.W + "px";
+  stage.style.height = hLayout.H + "px";
+  stage.innerHTML = `<svg class="lines" width="${hLayout.W}" height="${hLayout.H}" viewBox="0 0 ${hLayout.W} ${hLayout.H}" aria-hidden="true">${edgePaths}</svg>`;
+
+  hLayout.nodes.forEach((node) => {
+    const u = node.unit;
+    const visPeople = node.visiblePeople || u.people;
+    const mainBranch = PEOPLE[visPeople[0] || u.people[u.blood] || u.people[0]]?.branch || "immediate";
+    const allPh = visPeople.every((id) => PEOPLE[id].ph);
+    const box = el("div", "h-node" + (allPh ? " ph" : ""));
+    box.dataset.unitKey = node.key;
+    box.style.cssText = `left:${node.x}px;top:${node.y}px;width:${H_CARD_W}px;height:${node.h}px;border-left-color:var(--b-${mainBranch});`;
+
+    const inner = el("div", "h-node-inner");
+
+    if (node.showSide && u.side) {
+      const sp = PEOPLE[u.side];
+      const sideRow = el("button", "h-node-row text-[11px]" + (u.side === state.selectedId ? " row-selected" : ""));
+      sideRow.type = "button";
+      sideRow.dataset.personId = u.side;
+      sideRow.style.flex = "0 0 24px";
+      sideRow.style.color = "var(--muted)";
+      sideRow.innerHTML = `<span class="truncate">&#8593; ${sp.name}</span>`;
+      inner.appendChild(sideRow);
+      inner.appendChild(el("div", "h-node-divider"));
+    }
+
+    visPeople.forEach((id, i) => {
+      if (i > 0) {
+        inner.appendChild(el("div", "h-node-divider" + (u.divorced ? " divorced" : "")));
+      }
+      const p = PEOPLE[id];
+      const row = el("button", "h-node-row" + (p.ph ? " ph" : "") + (id === state.selectedId ? " row-selected" : ""));
+      row.type = "button";
+      row.dataset.personId = id;
+      const nameSpan = el("span", "text-xs font-semibold truncate", p.name);
+      row.appendChild(nameSpan);
+      if (u.divorced && visPeople.length > 1 && i === 0) {
+        const tag = el("span", "text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0", "former");
+        tag.style.background = "var(--surface-2)";
+        tag.style.color = "var(--muted)";
+        row.appendChild(tag);
+      } else if (p.born && id === state.selectedId) {
+        const yr = el("span", "text-[10px] tabular-nums shrink-0", p.born.slice(0, 4));
+        yr.style.color = "var(--muted)";
+        row.appendChild(yr);
+      }
+      inner.appendChild(row);
+    });
+
+    box.appendChild(inner);
+
+    if (node.totalKids > 0) {
+      const badge = el("button", "h-node-badge " + (node.collapsed ? "collapsed" : "expanded"), node.collapsed ? `+${node.totalKids}` : String(node.totalKids));
+      badge.type = "button";
+      badge.title = node.collapsed ? `Expand ${node.totalKids} children` : `Collapse ${node.totalKids} children`;
+      badge.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const prevScrollTop = vp.scrollTop;
+        const prevScrollLeft = vp.scrollLeft;
+        if (state.collapsedUnits.has(node.key)) state.collapsedUnits.delete(node.key);
+        else state.collapsedUnits.add(node.key);
+        renderTree({ preserveScroll: true, prevScrollTop, prevScrollLeft, autoExpandSelected: false });
+      });
+      box.appendChild(badge);
+    }
+
+    stage.appendChild(box);
+  });
+
+  return hLayout;
+}
+
+function renderTree(opts = {}) {
   let key = state.treeKey;
   if (!locateInTree(BUILT_TREES[key], state.selectedId)) {
     const found = Object.keys(BUILT_TREES).find((k) => locateInTree(BUILT_TREES[k], state.selectedId));
     if (found) { key = found; state.treeKey = found; }
   }
   const full = BUILT_TREES[key];
+  $("tree-select").value = key;
   let tr = full;
   if (state.treeView !== "all") {
     const ck = `${state.treeView}:${key}:${state.selectedId}`;
@@ -1310,47 +2075,82 @@ function renderTree() {
     tr = treeCache.get(ck);
   }
 
-  // Style view toggle pills
+  // Style view & orientation toggle pills
   ["lineage", "family", "all"].forEach((v) => {
     const b = $("tv-" + v);
     const active = state.treeView === v;
     b.style.background = active ? "var(--accent)" : "transparent";
     b.style.color = active ? "var(--accent-fg)" : "var(--muted)";
   });
+  ["horizontal", "vertical"].forEach((o) => {
+    const b = $("to-" + o);
+    const active = state.treeOrient === o;
+    b.style.background = active ? "var(--accent)" : "transparent";
+    b.style.color = active ? "var(--accent-fg)" : "var(--muted)";
+  });
+  $("h-expand-controls").hidden = state.treeOrient !== "horizontal";
+  $("tree-hint").innerHTML = state.treeOrient === "horizontal"
+    ? "<span>Tap a numbered badge on any card to expand or collapse that branch.</span><span>Scroll or drag to pan.</span>"
+    : "<span>Drag or scroll to pan.</span><span>Dashed lines connect shared branches or former spouses.</span>";
 
-  const basePaths = tr.edges.map((e) => `<path class="${e.cross ? "cross" : ""}" d="${e.d}"/>`).join("");
-  const dots = tr.units.filter((x) => x.dot).map((x) => `<circle cx="${x.dot.x}" cy="${x.dot.y}" r="3.5"/>`).join("");
-
-  stage.style.width = tr.W + "px";
-  stage.style.height = tr.H + "px";
-  stage.innerHTML = `<svg class="lines" width="${tr.W}" height="${tr.H}" viewBox="0 0 ${tr.W} ${tr.H}" aria-hidden="true">${basePaths}${dots}</svg>`;
-
-  const mkCard = (id, x, y) => {
-    const p = PEOPLE[id];
-    const c = el("button", "tree-card" + (p.ph ? " ph" : "") + (id === state.selectedId ? " card-selected" : ""));
-    c.type = "button";
-    c.dataset.personId = id;
-    c.style.cssText = `left:${x}px;top:${y}px;width:${CARD_W}px;height:${CARD_H}px;border-left-color:var(--b-${p.branch || "immediate"});`;
-    c.appendChild(el("div", "text-xs font-semibold leading-tight line-clamp-2", p.name));
-    if (p.born && id === state.selectedId) {
-      const b = el("div", "text-[11px] mt-0.5 tabular-nums", "b. " + fmtDate(p.born));
-      b.style.color = "var(--muted)";
-      c.appendChild(b);
+  let renderedLayout;
+  if (state.treeOrient === "horizontal") {
+    const sig = `${key}:${state.treeView}`;
+    if (state.collapseInitializedFor !== sig) {
+      initSmartHorizontalCollapse(tr, sig);
     }
-    stage.appendChild(c);
-  };
+    if (opts.autoExpandSelected !== false) {
+      const loc = locateInTree(tr, state.selectedId);
+      const selKey = loc ? unitKey(loc.U) : null;
+      getSelectedUnitPathKeys(tr, state.selectedId).forEach((k) => {
+        if (k !== selKey) state.collapsedUnits.delete(k);
+      });
+    }
+    renderedLayout = renderHorizontalTree(tr);
+    if (!state.zoomTouched) {
+      state.zoom = clamp((vp.clientWidth - 24) / renderedLayout.W, 0.72, 1);
+    }
+  } else {
+    const basePaths = tr.edges.map((e) => `<path class="${e.cross ? "cross" : e.divorced ? "divorced" : ""}" d="${e.d}"/>`).join("");
+    const dots = tr.units.filter((x) => x.dot).map((x) => `<circle cx="${x.dot.x}" cy="${x.dot.y}" r="3.5"/>`).join("");
 
-  tr.units.forEach((x) => x.people.forEach((id, i) => mkCard(id, x.x + i * (CARD_W + COUPLE_GAP), x.y)));
-  tr.sideCards.forEach((s) => mkCard(s.id, s.x, s.y));
+    stage.style.width = tr.W + "px";
+    stage.style.height = tr.H + "px";
+    stage.innerHTML = `<svg class="lines" width="${tr.W}" height="${tr.H}" viewBox="0 0 ${tr.W} ${tr.H}" aria-hidden="true">${basePaths}${dots}</svg>`;
 
-  if (!state.zoomTouched) {
-    state.zoom = clamp((vp.clientWidth - 2) / tr.W, state.treeView === "all" ? 0.45 : 0.6, 1);
+    const mkCard = (id, x, y) => {
+      const p = PEOPLE[id];
+      const c = el("button", "tree-card" + (p.ph ? " ph" : "") + (id === state.selectedId ? " card-selected" : ""));
+      c.type = "button";
+      c.dataset.personId = id;
+      c.style.cssText = `left:${x}px;top:${y}px;width:${CARD_W}px;height:${CARD_H}px;border-left-color:var(--b-${p.branch || "immediate"});`;
+      c.appendChild(el("div", "text-xs font-semibold leading-tight line-clamp-2", p.name));
+      if (p.born && id === state.selectedId) {
+        const b = el("div", "text-[11px] mt-0.5 tabular-nums", "b. " + fmtDate(p.born));
+        b.style.color = "var(--muted)";
+        c.appendChild(b);
+      }
+      stage.appendChild(c);
+    };
+
+    tr.units.forEach((x) => x.people.forEach((id, i) => mkCard(id, x.x + i * (CARD_W + COUPLE_GAP), x.y)));
+    tr.sideCards.forEach((s) => mkCard(s.id, s.x, s.y));
+    renderedLayout = tr;
+    if (!state.zoomTouched) {
+      state.zoom = clamp((vp.clientWidth - 2) / tr.W, state.treeView === "all" ? 0.45 : 0.6, 1);
+    }
   }
-  applyZoom(tr);
+
+  currentRenderedTree = renderedLayout;
+  applyZoom(renderedLayout);
+  if (opts.preserveScroll) {
+    vp.scrollTop = opts.prevScrollTop;
+    vp.scrollLeft = opts.prevScrollLeft;
+  }
 }
 
 function applyZoom(tr) {
-  const curTr = tr || BUILT_TREES[state.treeKey];
+  const curTr = tr || currentRenderedTree || BUILT_TREES[state.treeKey];
   stage.style.transform = `scale(${state.zoom})`;
   sizer.style.width = Math.round(curTr.W * state.zoom) + "px";
   sizer.style.height = Math.round(curTr.H * state.zoom) + "px";
@@ -1482,34 +2282,35 @@ function renderPanel() {
 
   // Relationships badges
   const relBox = el("div", "flex flex-col gap-2");
-  if (id !== "kareena") {
-    const rk = getRelation("kareena", id);
+  if (id !== state.meId) {
+    const rm = getRelation(state.meId, id);
     const pill = el("div", "text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2");
     pill.style.background = "var(--surface-2)";
-    pill.appendChild(el("span", "", "To Kareena"));
+    pill.appendChild(el("span", "truncate", `To You (${firstName(state.meId)})`));
     pill.firstChild.style.color = "var(--muted)";
-    pill.appendChild(el("strong", "", rk.label));
+    pill.appendChild(el("strong", "shrink-0", rm.label));
     relBox.appendChild(pill);
   }
-  if (state.focusId !== "kareena" && state.focusId !== id) {
+  if (state.focusId !== state.meId && state.focusId !== id) {
     const rf = getRelation(state.focusId, id);
     const pill = el("div", "text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2");
     pill.style.background = "var(--surface-2)";
-    pill.appendChild(el("span", "truncate", "To " + PEOPLE[state.focusId].name.split(" ")[0]));
+    pill.appendChild(el("span", "truncate", "To " + firstName(state.focusId)));
     pill.firstChild.style.color = "var(--muted)";
     pill.appendChild(el("strong", "shrink-0", rf.label));
     relBox.appendChild(pill);
   }
   if (relBox.children.length) body.appendChild(relBox);
 
-  // Action button: focus circle on selected person
+  // Action button: focus view on selected person
   if (state.focusId !== id) {
-    const focusBtn = el("button", "w-full px-3 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90", `Focus Circle View on ${p.name.split(" ")[0]}`);
+    const focusBtn = el("button", "w-full px-3 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90", `Focus View on ${firstName(id)}`);
     focusBtn.type = "button";
     focusBtn.style.background = "var(--accent)";
     focusBtn.style.color = "var(--accent-fg)";
     focusBtn.addEventListener("click", () => {
       state.focusId = id;
+      closeMobileSheet();
       setMode("circle");
       renderPanel();
     });
@@ -1528,6 +2329,7 @@ function renderPanel() {
 
   if (r.parents.length) addField("Parents", chipList(r.parents));
   if (r.spouse) addField("Spouse", chipList([r.spouse]));
+  if (r.formerSpouse) addField("Former Spouse", chipList([r.formerSpouse]));
   if (r.siblings.length) addField("Siblings", chipList(r.siblings));
   if (r.children.length) addField("Children", chipList(r.children));
 
@@ -1540,19 +2342,113 @@ function renderPanel() {
 }
 
 /* ============================================================================
-   6. EVENT LISTENERS & INIT
+   6. "WHO ARE YOU?" MODAL & EVENT LISTENERS
 ============================================================================ */
+function personContextHint(id) {
+  const r = rel[id];
+  const parentNames = (r?.parents || []).filter((p) => !PEOPLE[p]?.ph).map((p) => PEOPLE[p].name.split(" ")[0]);
+  if (parentNames.length) return `Child of ${parentNames.join(" & ")}`;
+  if (r?.spouse && !PEOPLE[r.spouse]?.ph) return `Spouse of ${PEOPLE[r.spouse].name}`;
+  if (r?.children?.length) {
+    const k = r.children.filter((c) => !PEOPLE[c]?.ph).slice(0, 2).map((c) => PEOPLE[c].name.split(" ")[0]);
+    if (k.length) return `Parent of ${k.join(", ")}`;
+  }
+  return "";
+}
+
+function renderWhoAmIList(query = "") {
+  const q = query.trim().toLowerCase();
+  const list = $("whoami-list");
+  list.replaceChildren();
+  const matches = pickable.filter((id) => {
+    if (!q) return true;
+    const hint = personContextHint(id).toLowerCase();
+    return PEOPLE[id].name.toLowerCase().includes(q) || hint.includes(q);
+  }).slice(0, 60);
+
+  if (!matches.length) {
+    const empty = el("li", "text-xs italic text-center py-6", "No matching family member found.");
+    empty.style.color = "var(--muted)";
+    list.appendChild(empty);
+    return;
+  }
+
+  matches.forEach((id) => {
+    const p = PEOPLE[id];
+    const li = el("li");
+    const btn = el("button", "b-card-bar w-full text-left px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors hover:opacity-90" + (id === state.meId ? " card-selected" : ""));
+    btn.type = "button";
+    btn.dataset.branch = p.branch || "immediate";
+    btn.style.background = "var(--surface)";
+    btn.style.borderColor = "var(--border)";
+    btn.style.color = "var(--fg)";
+
+    const left = el("div", "min-w-0");
+    left.appendChild(el("div", "text-sm font-semibold truncate", p.name));
+    const hint = personContextHint(id);
+    if (hint) {
+      const h = el("div", "text-xs truncate", hint);
+      h.style.color = "var(--muted)";
+      left.appendChild(h);
+    }
+    btn.appendChild(left);
+    if (id === state.meId) {
+      const cur = el("span", "text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0", "Current");
+      cur.style.background = "var(--surface-2)";
+      cur.style.color = "var(--muted)";
+      btn.appendChild(cur);
+    }
+    btn.addEventListener("click", () => {
+      setMe(id);
+      closeWhoAmI();
+    });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
+function openWhoAmI() {
+  $("whoami-search").value = "";
+  renderWhoAmIList("");
+  $("whoami-modal").hidden = false;
+  setTimeout(() => $("whoami-search").focus(), 20);
+}
+
+function closeWhoAmI() {
+  storageSet("ft_me_seen", "1");
+  $("whoami-modal").hidden = true;
+}
+
+$("btn-whoami").addEventListener("click", openWhoAmI);
+$("whoami-close").addEventListener("click", closeWhoAmI);
+$("whoami-skip").addEventListener("click", () => {
+  setMe("kareena");
+  closeWhoAmI();
+});
+$("whoami-search").addEventListener("input", (e) => renderWhoAmIList(e.target.value));
+$("whoami-modal").addEventListener("click", (e) => {
+  if (e.target === $("whoami-modal")) closeWhoAmI();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("whoami-modal").hidden) closeWhoAmI();
+    else if (state.mobileSheetOpen) closeMobileSheet();
+  }
+});
+
+// Mobile bottom sheet triggers
+$("btn-open-sheet").addEventListener("click", openMobileSheet);
+$("btn-close-sheet").addEventListener("click", closeMobileSheet);
+$("detail-backdrop").addEventListener("click", closeMobileSheet);
+window.addEventListener("resize", () => {
+  if (!isMobileViewport() && state.mobileSheetOpen) closeMobileSheet();
+});
+
 document.addEventListener("click", (e) => {
   const personBtn = e.target.closest("[data-person-id]");
   if (personBtn) {
-    selectPerson(personBtn.dataset.personId);
-    return;
-  }
-  const branchBtn = e.target.closest("[data-jump-branch]");
-  if (branchBtn) {
-    document.querySelectorAll("[data-jump-branch]").forEach((b) => b.dataset.active = "false");
-    branchBtn.dataset.active = "true";
-    selectPerson(branchBtn.dataset.focus, { focus: true, treeKey: branchBtn.dataset.tree });
+    const insidePanel = Boolean(personBtn.closest("#detail-panel"));
+    selectPerson(personBtn.dataset.personId, { openSheet: !insidePanel });
   }
 });
 
@@ -1566,7 +2462,7 @@ $("toggle-removed").addEventListener("change", (e) => {
 });
 
 $("btn-reset").addEventListener("click", () => {
-  selectPerson("kareena", { focus: true, treeKey: "immediate" });
+  selectPerson(state.meId, { focus: true, treeKey: "immediate" });
 });
 
 $("btn-back").addEventListener("click", () => {
@@ -1583,27 +2479,64 @@ $("btn-forward").addEventListener("click", () => {
 });
 
 // Tree controls
+$("tree-select").addEventListener("change", (e) => {
+  state.treeKey = e.target.value;
+  state.zoomTouched = false;
+  state.collapseInitializedFor = null;
+  if (!locateInTree(BUILT_TREES[state.treeKey], state.selectedId)) {
+    const defaultByTree = { immediate: "kareena", patel: "ansuya", chacko: "annamma" };
+    state.selectedId = defaultByTree[state.treeKey] || state.meId;
+    renderPanel();
+    updateMobileBar();
+  }
+  renderTree();
+});
 ["lineage", "family", "all"].forEach((v) => {
   $("tv-" + v).addEventListener("click", () => {
     state.treeView = v;
     state.zoomTouched = false;
+    state.collapseInitializedFor = null;
     renderTree();
   });
+});
+["horizontal", "vertical"].forEach((o) => {
+  $("to-" + o).addEventListener("click", () => {
+    state.treeOrient = o;
+    state.zoomTouched = false;
+    renderTree();
+  });
+});
+$("btn-expand-all").addEventListener("click", () => {
+  state.collapsedUnits.clear();
+  state.collapseInitializedFor = `${state.treeKey}:${state.treeView}`;
+  renderTree({ autoExpandSelected: false });
+});
+$("btn-collapse-all").addEventListener("click", () => {
+  state.collapsedUnits.clear();
+  const full = BUILT_TREES[state.treeKey];
+  const tr = state.treeView === "all" ? full : (treeCache.get(`${state.treeView}:${state.treeKey}:${state.selectedId}`) || full);
+  const keepRoots = new Set(getTreeRoots(tr).map(unitKey));
+  tr.units.forEach((u) => {
+    const k = unitKey(u);
+    if (u.kids && u.kids.length && !keepRoots.has(k)) state.collapsedUnits.add(k);
+  });
+  state.collapseInitializedFor = `${state.treeKey}:${state.treeView}`;
+  renderTree({ autoExpandSelected: false });
 });
 $("z-in").addEventListener("click", () => { state.zoomTouched = true; state.zoom = clamp(state.zoom + 0.15, 0.2, 1.5); applyZoom(); });
 $("z-out").addEventListener("click", () => { state.zoomTouched = true; state.zoom = clamp(state.zoom - 0.15, 0.2, 1.5); applyZoom(); });
 $("z-fit").addEventListener("click", () => {
-  const tr = BUILT_TREES[state.treeKey];
+  const tr = currentRenderedTree || BUILT_TREES[state.treeKey];
   state.zoomTouched = true;
-  state.zoom = clamp((vp.clientWidth - 2) / tr.W, 0.2, 1);
-  applyZoom();
+  state.zoom = clamp((vp.clientWidth - 16) / tr.W, 0.2, 1);
+  applyZoom(tr);
   vp.scrollTo(0, 0);
 });
 
 // Drag to pan tree viewport
 let drag = null;
 vp.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".tree-card")) return;
+  if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".tree-card, .h-node, .h-ref-node")) return;
   drag = { x: e.clientX, y: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop };
   vp.classList.add("grabbing");
 });
@@ -1627,7 +2560,7 @@ $("pf-swap").addEventListener("click", () => {
   renderPathfinder();
 });
 
-// Search combobox inside right panel
+// Global search combobox
 const searchInput = $("person-search"), searchResults = $("search-results");
 function updateSearch() {
   const q = searchInput.value.trim().toLowerCase();
@@ -1639,9 +2572,9 @@ function updateSearch() {
     li.addEventListener("mouseenter", () => li.style.background = "var(--surface-2)");
     li.addEventListener("mouseleave", () => li.style.background = "transparent");
     li.appendChild(el("div", "text-sm font-medium", PEOPLE[id].name));
-    const sub = getRelation("kareena", id).label;
+    const sub = getRelation(state.meId, id).label;
     if (sub && sub !== "Focus") {
-      const s = el("div", "text-xs", sub + " to Kareena");
+      const s = el("div", "text-xs", sub + " to you");
       s.style.color = "var(--muted)";
       li.appendChild(s);
     }
@@ -1649,7 +2582,7 @@ function updateSearch() {
       e.preventDefault();
       searchInput.value = "";
       searchResults.hidden = true;
-      selectPerson(id);
+      selectPerson(id, { openSheet: true });
     });
     searchResults.appendChild(li);
   });
@@ -1661,10 +2594,14 @@ searchInput.addEventListener("blur", () => setTimeout(() => { searchResults.hidd
 
 // Initial render
 $("meta-count").textContent = `${pickable.length} people across the Patel and Chacko families`;
-document.querySelector('[data-jump-branch="immediate"]').dataset.active = "true";
+updateMeUI();
 renderCircle();
 renderPanel();
+updateMobileBar();
 updateHistoryButtons();
+if (!storageGet("ft_me_seen")) {
+  openWhoAmI();
+}
 </script>
 </body>
 </html>

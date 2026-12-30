@@ -556,7 +556,7 @@
           </svg>
           Pathfinder
         </button>
-        <button id="mode-insights" type="button" role="tab" aria-selected="false" hidden
+        <button id="mode-insights" type="button" role="tab" aria-selected="false"
           class="tab-btn inline-flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -962,8 +962,10 @@
 
       // Chacko - Annamma's side (Daniel Yohannan)
       daniel: { name: "Daniel Yohannan", branch: "annamma", note: "Annamma Chacko's father." },
-      aleyammaD: { name: "Aleyamma", branch: "annamma", note: "Annamma Chacko's mother." },
+      aleyammaD: { name: "Aleyamma Daniel", branch: "annamma", note: "Annamma Chacko's mother." },
       george: { name: "George", branch: "annamma" },
+      joychanG: { name: "Joychan", branch: "annamma" },
+      jacobG: { name: "Jacob", branch: "annamma", note: "Passed away." },
       abrahamD: { name: "Abraham", branch: "annamma" },
       danielK: { name: "Daniel", branch: "annamma" },
       wilson: { name: "Wilson", branch: "annamma" },
@@ -971,13 +973,15 @@
       licie: { name: "Licie", branch: "annamma" },
       mariamma: { name: "Mariamma", branch: "annamma" },
       babychan: { name: "John Varghese (Babyachan)", branch: "annamma" },
+      ammalV: { name: "Ammal Varghese", branch: "annamma" },
       jason: { name: "Jason Varghese", branch: "annamma" },
       shinyJ: { name: "Shiny Varghese", branch: "annamma" },
       jobie: { name: "Jobbin Varghese", branch: "annamma" },
       jenniferJ: { name: "Jennifer Varghese", branch: "annamma" },
       joelB: { name: "Joel Varghese", branch: "annamma" },
       prithiJ: { name: "Prithi Varghese", branch: "annamma" },
-      joychanM: { name: "Daniel George (Joyachan)", branch: "annamma" },
+      joychanM: { name: "John (Joy) Daniel", branch: "annamma" },
+      irisD: { name: "Iris", branch: "annamma" },
       stacy: { name: "Stacy Daniel", branch: "annamma" },
       shawn: { name: "Shawn Daniel", branch: "annamma" },
       joseM: { name: "Jose John", branch: "annamma" },
@@ -1047,12 +1051,12 @@
       sheba1: { name: "Sheba", branch: "cherian" },
       shibuS: { name: "Shibu", branch: "cherian" },
       shane: { name: "Shane", branch: "cherian" },
-      lissy: { name: "Lissy", branch: "cherian" },
+      lissy: { name: "Liccy", branch: "cherian" },
       joseL: { name: "Jose", branch: "cherian" },
       joelL: { name: "Joel", branch: "cherian" },
       joe: { name: "Joe", branch: "cherian" },
       thungemma: { name: "Thungemma", branch: "cherian" },
-      alikutty: { name: "Alikutty", branch: "cherian" },
+      alikutty: { name: "Aleyamma (Alikutty)", branch: "cherian" },
       johnVC: { name: "John (V.C.)", branch: "cherian" },
       pappachen: { name: "Pappachen", branch: "cherian" },
       shirley: { name: "Shirley", branch: "cherian" },
@@ -1069,7 +1073,7 @@
       prince: { name: "Prince", branch: "cherian" },
       aaron: { name: "Aaron", branch: "cherian" },
       bensy: { name: "Bensy", branch: "cherian" },
-      abrahamKA: { name: "Abraham (K.A.)", branch: "cherian" },
+      abrahamKA: { name: "Abraham (K.A.)", branch: "cherian", note: "K.A. — A came from his mother Annamma." },
       carolyne: { name: "Carolyne", branch: "cherian" },
       jaime: { name: "Jaime Abraham", branch: "cherian" },
       josh: { name: "Joshua Abraham", born: "1983-10-13", branch: "cherian" },
@@ -1173,15 +1177,15 @@
     ], 0);
 
     const DANIEL = u(["daniel", "aleyammaD"], [
-      u(["george"]),
+      u(["george"], [u(["joychanG"]), u(["jacobG"])]),
       u(["abrahamD"], [u(["danielK"]), u(["wilson"]), u(["lizzie"]), u(["licie"])]),
       u(["mariamma"], [
-        u(["babychan"], [
+        u(["babychan", "ammalV"], [
           u(["jason", "shinyJ"], [], 0),
           u(["jobie", "jenniferJ"], [], 0),
           u(["joelB", "prithiJ"], [], 0)
-        ]),
-        u(["joychanM"], [u(["stacy"]), u(["shawn"])]),
+        ], 0),
+        u(["joychanM", "irisD"], [u(["stacy"]), u(["shawn"])], 0),
         u(["joseM", "suja"], [u(["alan"]), u(["ashleyJ"])], 0),
         u(["susanM"], [
           u(["roy"]),
@@ -1212,10 +1216,10 @@
     const IYPE_BRANCH = u(["iype", "annammaCh"], [
       u(["johnC", "pannamma"], [
         u(["marykutty", "matthew"], [u(["leena"]), u(["linish"]), u(["joelJohn"]), u(["jollyJohn"])], 0),
+        u(["thungemma"]),
         u(["georgekutty", "susanG"], [u(["joanna"])], 0),
         u(["saramma"], [u(["sheba1"]), u(["shibuS"]), u(["shane"])], 0),
-        u(["lissy", "joseL"], [u(["joelL"]), u(["joe"])], 0),
-        u(["thungemma"])
+        u(["lissy", "joseL"], [u(["joelL"]), u(["joe"])], 0)
       ], 0),
       u(["alikutty", "johnVC"], [
         u(["pappachen", "shirley"], [], 0),

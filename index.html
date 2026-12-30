@@ -37,7 +37,6 @@
       --b-dinesh: #059669;
       --b-annamma: #2563eb;
       --b-cherian: #7c3aed;
-      --b-graceamma: #9333ea;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -56,7 +55,6 @@
         --b-dinesh: #34d399;
         --b-annamma: #60a5fa;
         --b-cherian: #a78bfa;
-        --b-graceamma: #c084fc;
       }
     }
 
@@ -80,7 +78,6 @@
     button.b-card-bar[data-branch="dinesh"]    { border-left-color: var(--b-dinesh) !important; }
     button.b-card-bar[data-branch="annamma"]   { border-left-color: var(--b-annamma) !important; }
     button.b-card-bar[data-branch="cherian"]   { border-left-color: var(--b-cherian) !important; }
-    button.b-card-bar[data-branch="graceamma"] { border-left-color: var(--b-graceamma) !important; }
 
     .card-selected {
       background: var(--accent-soft) !important;
@@ -284,22 +281,25 @@
 
     /* Mobile slide-up detail sheet (< 1024px) */
     @media (max-width: 1023px) {
-      #detail-panel {
+      #detail-panel:not(.sheet-open) {
+        display: none !important;
+        pointer-events: none !important;
+      }
+      #detail-panel.sheet-open {
+        display: flex !important;
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
         z-index: 50;
-        max-height: 80vh;
+        max-height: 82vh;
+        max-height: 82dvh;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         border-radius: 1.25rem 1.25rem 0 0;
         border-bottom: none;
-        box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.22);
-        transform: translateY(105%);
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      #detail-panel.sheet-open {
-        transform: translateY(0);
+        box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+        padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
       }
       body.sheet-open-lock {
         overflow: hidden;
@@ -398,10 +398,21 @@
     </div>
 
     <!-- Workspace Grid: Main View + Selected Detail Panel (Desktop Sidebar / Mobile Bottom Sheet) -->
-    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start pb-16 lg:pb-0">
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
 
       <!-- Left Main Column -->
-      <main class="min-w-0 flex flex-col gap-3">
+      <main class="min-w-0 flex flex-col gap-2.5">
+
+        <!-- Color Legend Bar (non-interactive) -->
+        <div class="rounded-xl border px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+             style="background: var(--surface); border-color: var(--border); color: var(--fg);" aria-label="Lineage color legend">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted);">Lineage</span>
+          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-immediate);"></span>Immediate</span>
+          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-ansuya);"></span>Patel · Ansuya</span>
+          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-dinesh);"></span>Patel · Dinesh</span>
+          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-annamma);"></span>Chacko · Annamma</span>
+          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-cherian);"></span>Chacko · Cherian</span>
+        </div>
 
         <!-- VIEW 1: CIRCLE VIEW -->
         <section id="view-circle" class="rounded-2xl border p-3.5 sm:p-4 flex flex-col gap-3.5"
@@ -498,35 +509,30 @@
       <!-- Selected Person Panel (Desktop Sticky Sidebar / Mobile Bottom Sheet) -->
       <aside id="detail-panel" class="rounded-2xl border p-4 sm:p-5 lg:sticky lg:top-4 flex flex-col gap-4"
              style="background: var(--surface); border-color: var(--border);">
-        <!-- Mobile Drag Handle & Close Bar -->
-        <div class="lg:hidden flex items-center justify-between -mt-1 pb-2 border-b" style="border-color: var(--border);">
+        <!-- Mobile Sticky Header & Done Button -->
+        <div class="lg:hidden sticky top-0 z-10 flex items-center justify-between -mx-4 -mt-4 px-4 pt-3 pb-2.5 border-b"
+             style="background: var(--surface); border-color: var(--border);">
           <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--muted);">Person Details</span>
           <button id="btn-close-sheet" type="button" aria-label="Close details"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border active:opacity-70"
                   style="background: var(--surface-2); border-color: var(--border); color: var(--fg);">
             Done
           </button>
         </div>
         <div id="panel-body" class="flex flex-col gap-4"></div>
+        <!-- Compact Color Key inside Profile Panel / Mobile Sheet -->
+        <div class="pt-3 border-t flex flex-col gap-1.5" style="border-color: var(--border);">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted);">Color Key</div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]" style="color: var(--muted);">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-immediate);"></span>Immediate</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-ansuya);"></span>Patel · Ansuya</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-dinesh);"></span>Patel · Dinesh</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-annamma);"></span>Chacko · Annamma</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-cherian);"></span>Chacko · Cherian</span>
+          </div>
+        </div>
       </aside>
     </div>
-  </div>
-
-  <!-- Mobile Floating Selected-Person Bar -->
-  <div id="mobile-bar" class="lg:hidden fixed inset-x-3 bottom-3 z-30">
-    <button id="btn-open-sheet" type="button"
-            class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border shadow-lg text-left"
-            style="background: var(--surface); border-color: var(--border); color: var(--fg);">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="mobile-bar-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--b-immediate);"></span>
-        <div class="min-w-0">
-          <div id="mobile-bar-name" class="text-sm font-semibold truncate">Kareena Patel</div>
-          <div id="mobile-bar-rel" class="text-xs truncate" style="color: var(--muted);">Tap to view details</div>
-        </div>
-      </div>
-      <span class="text-xs font-semibold px-2.5 py-1 rounded-lg shrink-0"
-            style="background: var(--surface-2); color: var(--fg);">Details &uarr;</span>
-    </button>
   </div>
 
   <!-- "Who are you?" Personalization Modal -->
@@ -555,6 +561,14 @@
                style="background: var(--surface-2); border-color: var(--border); color: var(--fg);" />
         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style="color: var(--muted);">
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-immediate);"></span>Immediate</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-ansuya);"></span>Patel · Ansuya</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-dinesh);"></span>Patel · Dinesh</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-annamma);"></span>Chacko · Annamma</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background: var(--b-cherian);"></span>Chacko · Cherian</span>
       </div>
 
       <ul id="whoami-list" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-1 min-h-[180px] max-h-[340px]"></ul>
@@ -780,24 +794,24 @@ const PEOPLE = {
 
   // Chacko - Cherian Chacko's side & Graceamma's branch
   sharedGGF:     { name: "Cherian Ancestor", ph: true, branch: "cherian", note: "Father of brothers Iype Cherian and Graceamma's grandfather." },
-  graceammaGF:   { name: "Graceamma's Grandfather", ph: true, branch: "graceamma", note: "Brother of Iype Cherian (Anita Chacko's grandfather)." },
-  graceammaDad:  { name: "Graceamma's Father", ph: true, branch: "graceamma", note: "First cousin of Cherian Chacko (Anita Chacko's father)." },
-  graceamma:     { name: "Graceamma", branch: "graceamma" },
-  samachan:      { name: "Samachan", branch: "graceamma" },
-  sunny:         { name: "Sunny (Samuel)", branch: "graceamma" },
-  annS:          { name: "Ann", branch: "graceamma" },
-  alexanderS:    { name: "Alexander", branch: "graceamma" },
-  angelinaS:     { name: "Angelina", branch: "graceamma" },
-  israelS:       { name: "Israel", branch: "graceamma" },
-  eliasS:        { name: "Elias", branch: "graceamma" },
-  jensy:         { name: "Jensy", branch: "graceamma" },
-  chrisJ:        { name: "Chris", branch: "graceamma" },
-  joshuaJ:       { name: "Joshua", branch: "graceamma" },
-  hannahJ:       { name: "Hannah", branch: "graceamma" },
-  justinG:       { name: "Justin", branch: "graceamma" },
-  nizy:          { name: "Nizy", branch: "graceamma" },
-  eliG:          { name: "Eli", branch: "graceamma" },
-  judeG:         { name: "Jude", branch: "graceamma" },
+  graceammaGF:   { name: "Graceamma's Grandfather", ph: true, branch: "cherian", note: "Brother of Iype Cherian (Anita Chacko's grandfather)." },
+  graceammaDad:  { name: "Graceamma's Father", ph: true, branch: "cherian", note: "First cousin of Cherian Chacko (Anita Chacko's father)." },
+  graceamma:     { name: "Graceamma", branch: "cherian" },
+  samachan:      { name: "Samachan", branch: "cherian" },
+  sunny:         { name: "Sunny (Samuel)", branch: "cherian" },
+  annS:          { name: "Ann", branch: "cherian" },
+  alexanderS:    { name: "Alexander", branch: "cherian" },
+  angelinaS:     { name: "Angelina", branch: "cherian" },
+  israelS:       { name: "Israel", branch: "cherian" },
+  eliasS:        { name: "Elias", branch: "cherian" },
+  jensy:         { name: "Jensy", branch: "cherian" },
+  chrisJ:        { name: "Chris", branch: "cherian" },
+  joshuaJ:       { name: "Joshua", branch: "cherian" },
+  hannahJ:       { name: "Hannah", branch: "cherian" },
+  justinG:       { name: "Justin", branch: "cherian" },
+  nizy:          { name: "Nizy", branch: "cherian" },
+  eliG:          { name: "Eli", branch: "cherian" },
+  judeG:         { name: "Jude", branch: "cherian" },
 
   chackoC:     { name: "Cherian Chacko", branch: "cherian", note: "Also listed as Chacko (Pudeachan)." },
   iype:        { name: "Iype Cherian", branch: "cherian", note: "Spelled Aipe in the 2002 spreadsheet." },
@@ -842,7 +856,6 @@ const PEOPLE = {
   abrahamKA:   { name: "Abraham (K.A.)", branch: "cherian" },
   carolyne:    { name: "Carolyne", branch: "cherian" },
   jaime:       { name: "Jaime Abraham", branch: "cherian" },
-  wade:        { name: "Wade Harshman", branch: "cherian" },
   josh:        { name: "Joshua Abraham", born: "1983-10-13", branch: "cherian" },
   rachelJ:     { name: "Rachel Abraham", branch: "cherian" },
   landon:      { name: "Landon Abraham", born: "2006?", branch: "cherian" },
@@ -1003,7 +1016,7 @@ const IYPE_BRANCH = u(["iype", "annammaCh"], [
     u(["bensy"])
   ], 0),
   u(["abrahamKA", "carolyne"], [
-    u(["jaime", "wade"], [], 0),
+    u(["jaime"]),
     u(["josh", "rachelJ"], [u(["landon"]), u(["conner"]), u(["crew"]), u(["lucy"])], 0),
     u(["jennifer"])
   ], 0)
@@ -1456,7 +1469,14 @@ const vp = $("tree-viewport"), sizer = $("tree-sizer"), stage = $("tree-stage");
 const treeCache = new Map();
 let currentRenderedTree = null;
 
-const BRANCH_ORDER = ["immediate", "ansuya", "dinesh", "annamma", "cherian", "graceamma"];
+const BRANCH_ORDER = ["immediate", "ansuya", "dinesh", "annamma", "cherian"];
+const BRANCH_LABELS = {
+  immediate: "Immediate",
+  ansuya: "Patel · Ansuya",
+  dinesh: "Patel · Dinesh",
+  annamma: "Chacko · Annamma",
+  cherian: "Chacko · Cherian"
+};
 const branchRank = (id) => {
   const idx = BRANCH_ORDER.indexOf(PEOPLE[id]?.branch || "immediate");
   return idx === -1 ? BRANCH_ORDER.length : idx;
@@ -1475,6 +1495,7 @@ function openMobileSheet() {
   if (!isMobileViewport()) return;
   state.mobileSheetOpen = true;
   $("detail-backdrop").hidden = false;
+  $("detail-panel").scrollTop = 0;
   $("detail-panel").classList.add("sheet-open");
   document.body.classList.add("sheet-open-lock");
 }
@@ -1484,20 +1505,6 @@ function closeMobileSheet() {
   $("detail-backdrop").hidden = true;
   $("detail-panel").classList.remove("sheet-open");
   document.body.classList.remove("sheet-open-lock");
-}
-
-function updateMobileBar() {
-  const id = state.selectedId;
-  const p = PEOPLE[id];
-  if (!p) return;
-  $("mobile-bar-dot").style.background = `var(--b-${p.branch || "immediate"})`;
-  $("mobile-bar-name").textContent = p.name;
-  if (id === state.meId) {
-    $("mobile-bar-rel").textContent = "Viewing as you · Tap for family links";
-  } else {
-    const r = getRelation(state.meId, id);
-    $("mobile-bar-rel").textContent = `${r.label} to you`;
-  }
 }
 
 function updateHistoryButtons() {
@@ -1522,7 +1529,6 @@ function selectPerson(id, opts = {}) {
   updateHistoryButtons();
   renderActiveView();
   renderPanel();
-  updateMobileBar();
   if (opts.openSheet && isMobileViewport()) openMobileSheet();
 }
 
@@ -1543,7 +1549,6 @@ function setMe(id) {
   updateHistoryButtons();
   renderActiveView();
   renderPanel();
-  updateMobileBar();
 }
 
 function setMode(mode) {
@@ -2268,20 +2273,33 @@ function renderPanel() {
   body.replaceChildren();
 
   // Header block
-  const head = el("div", "flex flex-col gap-1 border-b pb-3");
+  const head = el("div", "flex flex-col gap-1.5 border-b pb-3");
   head.style.borderColor = "var(--border)";
   const accentBar = el("div", "flex items-center gap-2");
+  const brKey = p.branch || "immediate";
   const sw = el("span", "w-1.5 h-6 rounded-full shrink-0");
-  sw.style.background = `var(--b-${p.branch || "immediate"})`;
+  sw.style.background = `var(--b-${brKey})`;
   accentBar.appendChild(sw);
   accentBar.appendChild(el("h2", "font-display font-bold text-xl leading-tight", p.name));
   head.appendChild(accentBar);
 
+  const metaRow = el("div", "flex flex-wrap items-center gap-2 pl-3.5");
+  const brPill = el("span", "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full border");
+  brPill.style.background = "var(--surface-2)";
+  brPill.style.borderColor = "var(--border)";
+  brPill.style.color = "var(--fg)";
+  const dot = el("span", "w-2 h-2 rounded-full shrink-0");
+  dot.style.background = `var(--b-${brKey})`;
+  brPill.appendChild(dot);
+  brPill.appendChild(document.createTextNode(BRANCH_LABELS[brKey] || "Immediate"));
+  metaRow.appendChild(brPill);
+
   if (p.born) {
-    const born = el("p", "text-xs font-medium pl-3.5 tabular-nums", "Born " + fmtDate(p.born));
+    const born = el("span", "text-xs font-medium tabular-nums", "Born " + fmtDate(p.born));
     born.style.color = "var(--muted)";
-    head.appendChild(born);
+    metaRow.appendChild(born);
   }
+  head.appendChild(metaRow);
   body.appendChild(head);
 
   // Relationships badges
@@ -2441,9 +2459,16 @@ window.addEventListener("keydown", (e) => {
 });
 
 // Mobile bottom sheet triggers
-$("btn-open-sheet").addEventListener("click", openMobileSheet);
-$("btn-close-sheet").addEventListener("click", closeMobileSheet);
-$("detail-backdrop").addEventListener("click", closeMobileSheet);
+$("btn-close-sheet").addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  closeMobileSheet();
+});
+$("detail-backdrop").addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  closeMobileSheet();
+});
 window.addEventListener("resize", () => {
   if (!isMobileViewport() && state.mobileSheetOpen) closeMobileSheet();
 });
@@ -2491,7 +2516,6 @@ $("tree-select").addEventListener("change", (e) => {
     const defaultByTree = { immediate: "kareena", patel: "ansuya", chacko: "annamma" };
     state.selectedId = defaultByTree[state.treeKey] || state.meId;
     renderPanel();
-    updateMobileBar();
   }
   renderTree();
 });
@@ -2601,7 +2625,6 @@ $("meta-count").textContent = `${pickable.length} people across the Patel and Ch
 updateMeUI();
 renderCircle();
 renderPanel();
-updateMobileBar();
 updateHistoryButtons();
 if (!storageGet("ft_me_seen")) {
   openWhoAmI();

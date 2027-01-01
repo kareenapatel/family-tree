@@ -115,12 +115,19 @@
     /* App-style underline tabs */
     .tab-btn {
       position: relative;
-      padding: 0.65rem 0.9rem;
-      font-size: 0.875rem;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
       transition: color 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .tab-btn {
+        padding: 0.65rem 0.9rem;
+        font-size: 0.875rem;
+      }
     }
 
     .tab-btn:hover {
@@ -458,15 +465,15 @@
 
 <body class="min-h-screen">
   <!-- App Shell -->
-  <div class="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
+  <div class="w-full px-2.5 sm:px-6 lg:px-8 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4">
 
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <!-- Tree Logo SVG -->
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22v-6" />
             <path d="M12 16l-5-4" />
@@ -477,47 +484,47 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="font-display font-bold text-xl sm:text-2xl leading-tight tracking-tight truncate">
+          <h1 class="font-display font-bold text-lg sm:text-2xl leading-tight tracking-tight truncate">
             Patel &amp; Chacko Family Tree
           </h1>
-          <p id="meta-count" class="text-xs sm:text-sm truncate" style="color: var(--muted);"></p>
+          <p id="meta-count" class="text-[11px] sm:text-sm truncate" style="color: var(--muted);"></p>
         </div>
       </div>
 
       <!-- Viewing As + History + Reset -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button id="btn-whoami" type="button" title="Switch who you are viewing as"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);">
-          <svg class="w-4 h-4 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none"
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
           <span>Viewing as <strong id="whoami-label">Kareena</strong></span>
-          <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none"
+          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" style="color: var(--muted);" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
         <button id="btn-back" type="button" title="Back" disabled
-          class="p-2 rounded-lg border text-sm disabled:opacity-35 transition-opacity"
+          class="p-1.5 sm:p-2 rounded-lg border text-xs sm:text-sm disabled:opacity-35 transition-opacity"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
         <button id="btn-forward" type="button" title="Forward" disabled
-          class="p-2 rounded-lg border text-sm disabled:opacity-35 transition-opacity"
+          class="p-1.5 sm:p-2 rounded-lg border text-xs sm:text-sm disabled:opacity-35 transition-opacity"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18l6-6-6-6" />
           </svg>
         </button>
         <button id="btn-reset" type="button"
-          class="px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+          class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);">
           Reset to Kareena
         </button>
@@ -573,9 +580,9 @@
       <div class="relative w-full sm:w-72 md:w-80 sm:mb-1.5">
         <label for="person-search" class="sr-only">Find someone in the family tree</label>
         <input id="person-search" type="text" autocomplete="off" placeholder="Search anyone by name…"
-          class="w-full pl-9 pr-3 py-1.5 rounded-xl border text-sm"
+          class="w-full pl-8 sm:pl-9 pr-3 py-1.5 rounded-xl border text-xs sm:text-sm"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);" />
-        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8" />
           <path d="M21 21l-4.35-4.35" />
@@ -593,32 +600,32 @@
       <main class="min-w-0 flex flex-col gap-2.5">
 
         <!-- Color Legend Bar (non-interactive) -->
-        <div class="rounded-xl border px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+        <div class="rounded-xl border px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs"
           style="background: var(--surface); border-color: var(--border); color: var(--fg);"
           aria-label="Lineage color legend">
-          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted);">Lineage</span>
-          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0"
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted);">Lineage</span>
+          <span class="inline-flex items-center gap-1 sm:gap-1.5 font-medium"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
               style="background: var(--b-immediate);"></span>Immediate</span>
-          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0"
+          <span class="inline-flex items-center gap-1 sm:gap-1.5 font-medium"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
               style="background: var(--b-ansuya);"></span>Patel · Ansuya</span>
-          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0"
+          <span class="inline-flex items-center gap-1 sm:gap-1.5 font-medium"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
               style="background: var(--b-dinesh);"></span>Patel · Dinesh</span>
-          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0"
+          <span class="inline-flex items-center gap-1 sm:gap-1.5 font-medium"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
               style="background: var(--b-annamma);"></span>Chacko · Annamma</span>
-          <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full shrink-0"
+          <span class="inline-flex items-center gap-1 sm:gap-1.5 font-medium"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
               style="background: var(--b-cherian);"></span>Chacko · Cherian</span>
         </div>
 
         <!-- VIEW 1: CIRCLE VIEW -->
-        <section id="view-circle" class="rounded-2xl border p-3.5 sm:p-4 flex flex-col gap-3.5"
+        <section id="view-circle" class="rounded-2xl border p-2.5 sm:p-4 flex flex-col gap-3"
           style="background: var(--surface); border-color: var(--border);">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs" style="color: var(--muted);">
+            <p class="text-[11px] sm:text-xs" style="color: var(--muted);">
               Centered on <strong id="circle-focus-label" style="color: var(--fg);">Kareena Patel</strong>. Tap or click
               anyone to inspect their details.
             </p>
             <label
-              class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none px-2.5 py-1 rounded-lg border"
+              class="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium cursor-pointer select-none px-2 sm:px-2.5 py-1 rounded-lg border"
               style="border-color: var(--border); background: var(--surface-2); color: var(--fg);">
               <input id="toggle-removed" type="checkbox" class="rounded accent-slate-700" />
               Show removed &amp; by marriage
@@ -669,10 +676,13 @@
                 style="background: var(--surface); border-color: var(--border);">&minus;</button>
               <span id="z-label" class="text-xs font-medium tabular-nums w-11 text-center"
                 style="color: var(--muted);">100%</span>
-              <button type="button" id="z-in" class="px-2.5 py-1 text-xs font-semibold rounded-md border"
+              <button type="button" id="z-in" class="px-2 py-1 sm:px-2.5 text-xs font-semibold rounded-md border"
                 style="background: var(--surface); border-color: var(--border);">+</button>
-              <button type="button" id="z-fit" class="px-2.5 py-1 text-xs font-semibold rounded-md border"
+              <button type="button" id="z-fit" class="px-2 py-1 sm:px-2.5 text-xs font-semibold rounded-md border"
                 style="background: var(--surface); border-color: var(--border);">Fit</button>
+              <button type="button" id="z-center" title="Center on selected person"
+                class="px-2 py-1 sm:px-2.5 text-xs font-semibold rounded-md border"
+                style="background: var(--surface); border-color: var(--border);">Center</button>
             </div>
           </div>
           <div id="tree-viewport" class="viewport">
@@ -800,501 +810,49 @@
     </div>
   </div>
 
+  <!-- "Suggest an update" Modal -->
+  <div id="suggest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="suggest-title"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+    style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);">
+    <div class="w-full max-w-md rounded-2xl border shadow-2xl p-4 sm:p-5 flex flex-col gap-3.5"
+      style="background: var(--surface); border-color: var(--border); color: var(--fg);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="suggest-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Suggest an update</h2>
+          <p id="suggest-person-label" class="text-xs mt-0.5" style="color: var(--muted);"></p>
+        </div>
+        <button id="suggest-close" type="button" aria-label="Close"
+          class="p-1.5 rounded-lg border hover:opacity-80 shrink-0"
+          style="background: var(--surface-2); border-color: var(--border); color: var(--fg);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="suggest-text" class="text-xs font-semibold" style="color: var(--muted);">
+          What should we add or fix? (birthday, spelling, spouse, kids, city…)
+        </label>
+        <textarea id="suggest-text" rows="4" placeholder="e.g., Born May 4, 1998. Lives in Austin, TX."
+          class="w-full px-3 py-2 rounded-xl border text-xs sm:text-sm resize-y"
+          style="background: var(--surface-2); border-color: var(--border); color: var(--fg);"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span id="suggest-status" class="text-xs font-medium" style="color: var(--muted);">Copy and text it to Kareena!</span>
+        <button id="suggest-copy" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90"
+          style="background: var(--accent); color: var(--accent-fg);">
+          Copy update message
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Family Data (Single Source of Truth) -->
+  <script src="family-data.js"></script>
   <script>
-    /* ============================================================================
-       1. FAMILY DATA (PEOPLE)
-       Note: Anita Patel (Nikhil's mom)'s family is intentionally excluded.
-    ============================================================================ */
-    const PEOPLE = {
-      // Patel - Ansuya's ancestors & siblings
-      jadav: { name: "Jadavbhai Patel", branch: "ansuya" },
-      narottam: { name: "Narottamdasbhai Patel", branch: "ansuya" },
-      hetta: { name: "Hettaben Patel", branch: "ansuya" },
-      mathur: { name: "Mathurbhai Patel", branch: "ansuya" },
-      maniben: { name: "Maniben Patel", branch: "ansuya" },
-      ranchhod: { name: "Ranchhod Patel", branch: "ansuya" },
-
-      ansuya: { name: "Ansuya Patel", born: "1946-11-26", branch: "ansuya" },
-      dinesh: { name: "Dinesh Patel", born: "1940-04-13", branch: "dinesh", note: "Full name Dineshchandra. Passed away at age 72." },
-      saroj: { name: "Sarojben Patel", branch: "ansuya" },
-      pravin: { name: "Pravinbhai Patel", branch: "ansuya" },
-      savita: { name: "Savitaben Patel", branch: "ansuya" },
-      dahya: { name: "Dahyabhai Patel", branch: "ansuya" },
-      kashi: { name: "Kashiben Patel", branch: "ansuya" },
-      chhota: { name: "Chhotabhai Patel", branch: "ansuya" },
-      lila: { name: "Lilaben Patel", branch: "ansuya" },
-      manu: { name: "Manubhai Patel", branch: "ansuya" },
-
-      rajesh1: { name: "Rajeshbhai Dineshchandra Patel", born: "1970-01-02", branch: "immediate" },
-      anitaP: { name: "Anita Patel", born: "1971-05-07", branch: "immediate", note: "Her extended family is excluded from this tree." },
-      nayan: { name: "Nayankumar Dineshchandra Patel", born: "1968-06-10", branch: "immediate" },
-      anita: { name: "Anita (Chacko) Patel", born: "1969-11-30", branch: "immediate" },
-      amit: { name: "Amitabh Dineshchandra Patel", born: "1979-10-06", branch: "immediate" },
-      deepali: { name: "Deepali Brahmbatt-Patel", branch: "immediate" },
-
-      ashit: { name: "Ashit Patel", branch: "ansuya" },
-      binal: { name: "Binal Patel", branch: "ansuya" },
-      rajesh2: { name: "Rajesh P. Patel", branch: "ansuya" },
-      hiral: { name: "Hiral Patel", branch: "ansuya" },
-      mina: { name: "Mina", branch: "ansuya" },
-      expired: { name: "?", ph: true, branch: "ansuya" },
-      vasant: { name: "Vasant", branch: "ansuya" },
-      kokila: { name: "Kokila", branch: "ansuya" },
-      suresh: { name: "Suresh", branch: "ansuya" },
-      kanu: { name: "Kanu", branch: "ansuya" },
-      jagdish: { name: "Jagdish", branch: "ansuya" },
-      wife: { name: "?", ph: true, branch: "ansuya" },
-      falguni: { name: "Falguni Patel", branch: "ansuya" },
-      nikhil2: { name: "Nikhil Patel", branch: "ansuya" },
-      deepak: { name: "Deepak Patel", branch: "ansuya" },
-      neha: { name: "Neha Patel", branch: "ansuya" },
-
-      nikhil1: { name: "Nikhil Patel", branch: "immediate" },
-      sanam: { name: "Sanam Patel", branch: "immediate" },
-      sonia: { name: "Sonia Patel", born: "2000", branch: "immediate" },
-      kareena: { name: "Kareena Patel", born: "2001-11", branch: "immediate" },
-      krishan: { name: "Krishan Patel", branch: "immediate" },
-      aryana: { name: "Aryanna Patel", branch: "immediate", note: "Also spelled Aryana." },
-      aryan: { name: "Aryan Patel", branch: "ansuya" },
-      ayush: { name: "Ayush Patel", branch: "ansuya" },
-      ruhi: { name: "Ruhi Patel", branch: "ansuya" },
-      rahul: { name: "Rahul Patel", branch: "ansuya" },
-      yogesh: { name: "Yogesh", branch: "ansuya" },
-      son: { name: "?", ph: true, branch: "ansuya" },
-      mira: { name: "Mira Patel", branch: "ansuya" },
-      hemansu: { name: "Hemansu Patel", branch: "ansuya" },
-      shiv: { name: "Shiv Patel", branch: "ansuya" },
-
-      // Patel - Dinesh's side (Lallubhai & Vasthabhai lines from PDF)
-      vasthabhai: { name: "Vasthabhai Patel", branch: "dinesh" },
-      fatherVardha: { name: "Father of Vardha", ph: true, branch: "dinesh" },
-      vardha: { name: "Vardha Patel", branch: "dinesh" },
-      motherLallubhai: { name: "Mother of Lallubhai", ph: true, branch: "dinesh" },
-      lallubhai: { name: "Lallubhai Patel", branch: "dinesh" },
-      kankuba: { name: "Kankuben Patel", branch: "dinesh", note: "Also listed as Kankuba." },
-
-      harjibhai: { name: "Harjibhai Patel", branch: "dinesh" },
-      motherKabhai: { name: "Mother of Kabhai", ph: true, branch: "dinesh" },
-      kabhai: { name: "Kabhai Patel", branch: "dinesh" },
-      divaliben: { name: "Divaliben Patel", branch: "dinesh" },
-
-      chhaganlal: { name: "Chhaganlal Patel", born: "1914-09-15", branch: "dinesh", note: "Also spelled Chaganbhai." },
-      kashiba: { name: "Kashiben Patel", born: "1916-10-05", branch: "dinesh", note: "Also listed as Kashiba / Kasiba." },
-      ramesh: { name: "Ramesh C.", born: "1948-12-26", branch: "dinesh", note: "Rameshbhai Patel." },
-      sumitra: { name: "Sumitraben Patel", born: "1948-09-20", branch: "dinesh" },
-      rina1: { name: "Rina Bardakjy", born: "1975-07-17", branch: "dinesh" },
-      andy: { name: "Andy Bardakjy", branch: "dinesh" },
-      kiran: { name: "Kiran Bardakjy", branch: "dinesh" },
-      ajayR: { name: "Ajay Bardakjy", branch: "dinesh", note: "Rina and Andy's son." },
-      bhavin: { name: "Bhavin Patel", born: "1984-10-30", branch: "dinesh" },
-
-      indu: { name: "Induben Patel", born: "1944-12-25?", branch: "dinesh", note: "Birth date has a question mark in the source chart." },
-      jagdishIndu: { name: "Jagdishbhai", branch: "dinesh" },
-      alpa: { name: "Alpa Panwala", born: "1971-07-25", branch: "dinesh" },
-      chetanP: { name: "Chetan Panwala", branch: "dinesh" },
-      divyaP: { name: "Divya Panwala", branch: "dinesh" },
-      roshanP: { name: "Roshan Panwala", branch: "dinesh" },
-
-      niru: { name: "Niruben Patel", branch: "dinesh" },
-      rameshT: { name: "Ramesh T.", branch: "dinesh" },
-      jayshree: { name: "Jayshreeben Patel", born: "1969-05-07", branch: "dinesh" },
-      dilip: { name: "Dilip Patel", branch: "dinesh" },
-      dilan: { name: "Dilan Patel", branch: "dinesh" },
-      jenya: { name: "Jenya Patel", branch: "dinesh" },
-      rohan: { name: "Rohan Patel", branch: "dinesh" },
-      anil2: { name: "Anil Patel", born: "1972-08-30", branch: "dinesh" },
-      aradhana: { name: "Aradhana Patel", branch: "dinesh" },
-      riya: { name: "Riya Patel", branch: "dinesh" },
-      karisa: { name: "Karisa Patel", branch: "dinesh" },
-      devan: { name: "Devan Patel", branch: "dinesh" },
-
-      chiminbhai: { name: "Chiminbhai", branch: "dinesh", note: "Also spelled Chimanbhai." },
-      dhaiba: { name: "Dhaiba", branch: "dinesh" },
-      madhu: { name: "Madhu", born: "1934", branch: "dinesh" },
-      kantilal: { name: "Kantilal", born: "1927", branch: "dinesh" },
-      chetna: { name: "Chetna", born: "1956-06-05", branch: "dinesh" },
-      shekhar: { name: "Shekhar", branch: "dinesh" },
-      monica: { name: "Monica", born: "1978-09-01", branch: "dinesh" },
-      vikash: { name: "Vikash", born: "1986", branch: "dinesh" },
-      jayesh1: { name: "Jayesh", born: "1958", branch: "dinesh" },
-      pragna: { name: "Pragna", born: "1959", branch: "dinesh" },
-      vishal: { name: "Vishal", born: "1985", branch: "dinesh" },
-      ami: { name: "Ami", born: "1988", branch: "dinesh" },
-      anant: { name: "Anant", born: "1961-03-27", branch: "dinesh" },
-      alka: { name: "Alka", born: "1962", branch: "dinesh" },
-      anish: { name: "Anish", born: "1988", branch: "dinesh" },
-      asha: { name: "Asha", born: "1992", branch: "dinesh" },
-      chandrakant: { name: "Chandrakant", born: "1938", branch: "dinesh" },
-      aruna: { name: "Aruna", branch: "dinesh" },
-      chhaya: { name: "Chhaya", born: "1965-03-11", branch: "dinesh" },
-      jayesh2: { name: "Jayesh", born: "1965-10-05", branch: "dinesh" },
-      vijay: { name: "Vijay", born: "1992-02-04", branch: "dinesh" },
-      ajay: { name: "Ajay", born: "1994-09", branch: "dinesh" },
-      anil1: { name: "Anil", born: "1975", branch: "dinesh" },
-      chandramani: { name: "Chandramani", born: "1939-03-01", branch: "dinesh" },
-      kanuC: { name: "Kanu", born: "1938-08-19", branch: "dinesh" },
-      nina: { name: "Nina", born: "1965-12-11", branch: "dinesh" },
-      gus: { name: "Gus Lahanis", born: "1960", branch: "dinesh" },
-      rina2: { name: "Rina", born: "1972-09-02", branch: "dinesh" },
-      tina: { name: "Tina", born: "1979-05-17", branch: "dinesh" },
-      bhagvanji: { name: "Bhagvanji", born: "1944-05-12", branch: "dinesh" },
-      sarojB: { name: "Saroj", born: "1946-11-19", branch: "dinesh" },
-      rupal: { name: "Rupal", born: "1968-02-03", branch: "dinesh" },
-      urvashi: { name: "Urvashi", born: "1976-11-02", branch: "dinesh" },
-      sneha: { name: "Sneha", born: "1980-02-06", branch: "dinesh" },
-      bharti: { name: "Bharti", born: "1949", branch: "dinesh" },
-      raman: { name: "Raman", born: "1945", branch: "dinesh" },
-      sunil: { name: "Sunil", born: "1968-02-16", branch: "dinesh" },
-      kamul: { name: "Kamul", born: "1971", branch: "dinesh" },
-      chunibhai: { name: "Chunibhai", branch: "dinesh", note: "Had 2 sons and 1 daughter (not yet added)." },
-      hiraben: { name: "Hiraben", branch: "dinesh", note: "Also noted as Shila." },
-      ishwarbhai: { name: "Ishwarbhai", branch: "dinesh", note: "Had 2 sons and 3 daughters (not yet added)." },
-      shantaben: { name: "Shantaben", branch: "dinesh", note: "Also noted as Ramila." },
-      ranchhodbhai: { name: "Ranchhodbhai", branch: "dinesh", note: "Had 2 sons and 1 daughter (not yet added)." },
-      sonaben: { name: "Sonaben", branch: "dinesh", note: "Also noted as Susila, sister of Shila." },
-      ravaben: { name: "Ravaben", branch: "dinesh", note: "Known as Reva Phoi. Had 3 daughters and 2 sons." },
-      dahyabhai: { name: "Dahyabhai", branch: "dinesh" },
-
-      // Chacko immediate
-      annamma: { name: "Annamma Chacko", born: "1941-07", branch: "annamma" },
-      ben: { name: "Benjamin Chacko", born: "1979-09-11", branch: "immediate" },
-      marisa: { name: "Marisa Chacko", branch: "immediate" },
-
-      // Chacko - Annamma's side (Daniel Yohannan)
-      daniel: { name: "Daniel Yohannan", branch: "annamma", note: "Annamma Chacko's father." },
-      aleyammaD: { name: "Aleyamma Daniel", branch: "annamma", note: "Annamma Chacko's mother." },
-      george: { name: "George", branch: "annamma" },
-      joychanG: { name: "Joychan", branch: "annamma" },
-      jacobG: { name: "Jacob", branch: "annamma", note: "Passed away." },
-      abrahamD: { name: "Abraham", branch: "annamma" },
-      danielK: { name: "Daniel", branch: "annamma" },
-      wilson: { name: "Wilson", branch: "annamma" },
-      lizzie: { name: "Lizzie", branch: "annamma" },
-      licie: { name: "Licie", branch: "annamma" },
-      mariamma: { name: "Mariamma", branch: "annamma" },
-      babychan: { name: "John Varghese (Babyachan)", branch: "annamma" },
-      ammalV: { name: "Ammal Varghese", branch: "annamma" },
-      jason: { name: "Jason Varghese", branch: "annamma" },
-      shinyJ: { name: "Shiny Varghese", branch: "annamma" },
-      jobie: { name: "Jobbin Varghese", branch: "annamma" },
-      jenniferJ: { name: "Jennifer Varghese", branch: "annamma" },
-      joelB: { name: "Joel Varghese", branch: "annamma" },
-      prithiJ: { name: "Prithi Varghese", branch: "annamma" },
-      joychanM: { name: "John (Joy) Daniel", branch: "annamma" },
-      irisD: { name: "Iris", branch: "annamma" },
-      stacy: { name: "Stacy Daniel", branch: "annamma" },
-      shawn: { name: "Shawn Daniel", branch: "annamma" },
-      joseM: { name: "Jose John", branch: "annamma" },
-      suja: { name: "Suja John", branch: "annamma" },
-      alan: { name: "Alan John", branch: "annamma" },
-      ashleyJ: { name: "Ashley John", branch: "annamma" },
-      susanM: { name: "Susan", branch: "annamma", note: "Passed away." },
-      roy: { name: "Roy", branch: "annamma" },
-      joby: { name: "Joby", branch: "annamma" },
-      lovely: { name: "Lovely Abraham", branch: "annamma" },
-      jonathanL: { name: "Jonathan", branch: "annamma" },
-      thomas: { name: "Thomas", branch: "annamma", note: "Deceased, no children." },
-      kunjuma: { name: "Kunjuma (Aleyamma)", branch: "annamma" },
-      sam: { name: "Sam Chacko", branch: "annamma" },
-      minnie: { name: "Minnie (Anne)", branch: "annamma" },
-      andrew: { name: "Andrew", branch: "annamma" },
-      ashleyS: { name: "Ashley", branch: "annamma" },
-      mercy: { name: "Mercy Abraham", branch: "annamma" },
-      johnAbraham: { name: "John Abraham", branch: "annamma" },
-      david: { name: "David Abraham", branch: "annamma" },
-      debbieA: { name: "Debbie Abraham", branch: "annamma" },
-      lilly: { name: "Kunjuamma (Lilly) Samuel", branch: "annamma" },
-      babu: { name: "Matthew (Babu) Samuel", branch: "annamma" },
-      joshuaS: { name: "Joshua Samuel", branch: "annamma" },
-      jamieS: { name: "Jamie Samuel", branch: "annamma" },
-      pennamma: { name: "Pennamma", branch: "annamma" },
-      shibuP: { name: "Shibu", branch: "annamma" },
-      shiny: { name: "Shiny", branch: "annamma" },
-      shancy: { name: "Shancy", branch: "annamma" },
-
-      // Chacko - Cherian Chacko's side & Graceamma's branch
-      sharedGGF: { name: "Cherian Ancestor", ph: true, branch: "cherian", note: "Father of brothers Iype Cherian and Graceamma's grandfather." },
-      graceammaGF: { name: "Graceamma's Grandfather", ph: true, branch: "cherian", note: "Brother of Iype Cherian (Anita Chacko's grandfather)." },
-      graceammaDad: { name: "Graceamma's Father", ph: true, branch: "cherian", note: "First cousin of Cherian Chacko (Anita Chacko's father)." },
-      graceamma: { name: "Graceamma", branch: "cherian" },
-      samachan: { name: "Samachan", branch: "cherian" },
-      sunny: { name: "Sunny (Samuel)", branch: "cherian" },
-      annS: { name: "Ann", branch: "cherian" },
-      alexanderS: { name: "Alexander", branch: "cherian" },
-      angelinaS: { name: "Angelina", branch: "cherian" },
-      israelS: { name: "Israel", branch: "cherian" },
-      eliasS: { name: "Elias", branch: "cherian" },
-      jensy: { name: "Jensy", branch: "cherian" },
-      chrisJ: { name: "Chris", branch: "cherian" },
-      joshuaJ: { name: "Joshua", branch: "cherian" },
-      hannahJ: { name: "Hannah", branch: "cherian" },
-      justinG: { name: "Justin", branch: "cherian" },
-      nizy: { name: "Nizy", branch: "cherian" },
-      eliG: { name: "Eli", branch: "cherian" },
-      judeG: { name: "Jude", branch: "cherian" },
-
-      chackoC: { name: "Cherian Kothamangalathu Chacko", branch: "cherian", note: "Also listed as Chacko (Pudeachan)." },
-      iype: { name: "Iype Cherian", branch: "cherian", note: "Spelled Aipe in the 2002 spreadsheet." },
-      annammaCh: { name: "Annamma Cherian", branch: "cherian" },
-      johnC: { name: "John Cheriyan", branch: "cherian" },
-      pannamma: { name: "Pannamma", branch: "cherian" },
-      marykutty: { name: "Marykutty John", branch: "cherian" },
-      matthew: { name: "Matthew Varghese", branch: "cherian" },
-      leena: { name: "Leena", branch: "cherian", note: "Marked deceased in the spreadsheet." },
-      linish: { name: "Linish", branch: "cherian" },
-      joelJohn: { name: "Joel John", branch: "cherian" },
-      jollyJohn: { name: "Jolly John", branch: "cherian" },
-      georgekutty: { name: "Georgekutty", branch: "cherian" },
-      susanG: { name: "Susan", branch: "cherian" },
-      joanna: { name: "Joanna", branch: "cherian" },
-      saramma: { name: "Saramma", branch: "cherian" },
-      sheba1: { name: "Sheba", branch: "cherian" },
-      shibuS: { name: "Shibu", branch: "cherian" },
-      shane: { name: "Shane", branch: "cherian" },
-      lissy: { name: "Liccy", branch: "cherian" },
-      joseL: { name: "Jose", branch: "cherian" },
-      joelL: { name: "Joel", branch: "cherian" },
-      joe: { name: "Joe", branch: "cherian" },
-      thungemma: { name: "Thungemma", branch: "cherian" },
-      alikutty: { name: "Aleyamma (Alikutty)", branch: "cherian" },
-      johnVC: { name: "John (V.C.)", branch: "cherian" },
-      pappachen: { name: "Pappachen", branch: "cherian" },
-      shirley: { name: "Shirley", branch: "cherian" },
-      samkutty: { name: "Samkutty", branch: "cherian" },
-      sheba2: { name: "Sheba", branch: "cherian" },
-      chinnamma: { name: "Chinnamma", branch: "cherian" },
-      kunyuamma: { name: "Kunyu-amma", branch: "cherian" },
-      biju: { name: "Biju", branch: "cherian" },
-      samuel: { name: "Samuel", branch: "cherian" },
-      ammini: { name: "Ammini", branch: "cherian" },
-      blessy: { name: "Blessy", branch: "cherian" },
-      benji: { name: "Benji", branch: "cherian" },
-      betty: { name: "Betty", branch: "cherian" },
-      prince: { name: "Prince", branch: "cherian" },
-      aaron: { name: "Aaron", branch: "cherian" },
-      bensy: { name: "Bensy", branch: "cherian" },
-      abrahamKA: { name: "Abraham (K.A.)", branch: "cherian", note: "K.A. — A came from his mother Annamma." },
-      carolyne: { name: "Carolyne", branch: "cherian" },
-      jaime: { name: "Jaime Abraham", branch: "cherian" },
-      josh: { name: "Joshua Abraham", born: "1983-10-13", branch: "cherian" },
-      rachelJ: { name: "Rachel Abraham", branch: "cherian" },
-      landon: { name: "Landon Abraham", born: "2006?", branch: "cherian" },
-      conner: { name: "Conner Abraham", born: "2008?", branch: "cherian" },
-      crew: { name: "Crew Abraham", born: "2014?", branch: "cherian" },
-      lucy: { name: "Lucy Abraham", born: "2017-10?", branch: "cherian" },
-      jennifer: { name: "Jennifer Abraham", branch: "cherian" }
-    };
-
-    /* ============================================================================
-       2. TREE STRUCTURES
-    ============================================================================ */
-    const u = (people, kids = [], blood = 0, side = null, divorced = false) => ({ people, kids, blood, side, divorced });
-
-    const DINESH_ANSUYA = u(["ansuya", "dinesh"], [
-      u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1, null, true),
-      u(["anita", "nayan"], [u(["sonia"]), u(["kareena"])], 1),
-      u(["deepali", "amit"], [u(["krishan"]), u(["aryana"])], 1)
-    ], 0);
-
-    const PATEL = u(["jadav"], [
-      u(["hetta", "narottam"], [
-        u(["maniben", "ranchhod"], [
-          u(["saroj", "pravin"], [
-            u(["binal", "ashit"], [u(["aryan"]), u(["ayush"])], 1),
-            u(["hiral", "rajesh2"], [u(["ruhi"]), u(["rahul"])], 1)
-          ], 1),
-          u(["savita", "dahya"], [
-            u(["mina", "expired"], [], 0),
-            u(["kokila", "vasant"], [u(["yogesh"])], 1)
-          ], 0),
-          u(["kashi", "chhota"], [
-            u(["suresh"]),
-            u(["kanu"]),
-            u(["wife", "jagdish"], [u(["son"])], 1)
-          ], 0),
-          u(["lila", "manu"], [
-            u(["falguni", "nikhil2"], [u(["mira"]), u(["hemansu"])], 0),
-            u(["neha", "deepak"], [u(["shiv"])], 1)
-          ], 0),
-          DINESH_ANSUYA
-        ], 1, "mathur")
-      ], 1)
-    ]);
-
-    const CHHAGANLAL = u(["chhaganlal", "kashiba"], [
-      DINESH_ANSUYA,
-      u(["ramesh", "sumitra"], [
-        u(["rina1", "andy"], [u(["kiran"]), u(["ajayR"])], 0),
-        u(["bhavin"])
-      ], 0),
-      u(["indu", "jagdishIndu"], [
-        u(["alpa", "chetanP"], [u(["divyaP"]), u(["roshanP"])], 0)
-      ], 0),
-      u(["niru", "rameshT"], [
-        u(["jayshree", "dilip"], [u(["dilan"]), u(["jenya"]), u(["rohan"])], 0),
-        u(["anil2", "aradhana"], [u(["riya"]), u(["karisa"]), u(["devan"])], 0)
-      ], 0)
-    ], 0);
-    DINESH_ANSUYA.bloodBy = new Map([[CHHAGANLAL, 1]]);
-
-    const CHIMINBHAI = u(["chiminbhai", "dhaiba"], [
-      u(["madhu", "kantilal"], [
-        u(["chetna", "shekhar"], [u(["monica"]), u(["vikash"])], 0),
-        u(["jayesh1", "pragna"], [u(["vishal"]), u(["ami"])], 0),
-        u(["anant", "alka"], [u(["anish"]), u(["asha"])], 0)
-      ], 0),
-      u(["chandrakant", "aruna"], [
-        u(["chhaya", "jayesh2"], [u(["vijay"]), u(["ajay"])], 0),
-        u(["anil1"])
-      ], 0),
-      u(["chandramani", "kanuC"], [u(["nina", "gus"]), u(["rina2"]), u(["tina"])], 0),
-      u(["bhagvanji", "sarojB"], [u(["rupal"]), u(["urvashi"]), u(["sneha"])], 0),
-      u(["bharti", "raman"], [u(["sunil"]), u(["kamul"])], 0)
-    ], 0);
-
-    const LALLUBHAI = u(["vasthabhai", "fatherVardha"], [
-      u(["vardha", "motherLallubhai"], [
-        u(["lallubhai", "kankuba"], [
-          CHHAGANLAL,
-          CHIMINBHAI,
-          u(["chunibhai", "hiraben"]),
-          u(["ishwarbhai", "shantaben"]),
-          u(["ranchhodbhai", "sonaben"]),
-          u(["ravaben", "dahyabhai"])
-        ], 0)
-      ], 0)
-    ], 0);
-
-    const KABHAI_PATEL = (() => {
-      const kNode = u(["kabhai", "divaliben"], [CHHAGANLAL], 0);
-      CHHAGANLAL.bloodBy = new Map([[kNode, 1]]);
-      return u(["harjibhai", "motherKabhai"], [kNode], 0);
-    })();
-
-    const CHACKO_ANNAMMA = u(["annamma", "chackoC"], [
-      u(["anita", "nayan"], [u(["sonia"]), u(["kareena"])], 0),
-      u(["ben", "marisa"], [], 0)
-    ], 0);
-
-    const DANIEL = u(["daniel", "aleyammaD"], [
-      u(["george"], [u(["joychanG"]), u(["jacobG"])]),
-      u(["abrahamD"], [u(["danielK"]), u(["wilson"]), u(["lizzie"]), u(["licie"])]),
-      u(["mariamma"], [
-        u(["babychan", "ammalV"], [
-          u(["jason", "shinyJ"], [], 0),
-          u(["jobie", "jenniferJ"], [], 0),
-          u(["joelB", "prithiJ"], [], 0)
-        ], 0),
-        u(["joychanM", "irisD"], [u(["stacy"]), u(["shawn"])], 0),
-        u(["joseM", "suja"], [u(["alan"]), u(["ashleyJ"])], 0),
-        u(["susanM"], [
-          u(["roy"]),
-          u(["joby"]),
-          u(["lovely", "jonathanL"], [], 0)
-        ])
-      ]),
-      u(["thomas"]),
-      u(["kunjuma"], [
-        u(["sam", "minnie"], [u(["andrew"]), u(["ashleyS"])], 0),
-        u(["mercy", "johnAbraham"], [u(["david"]), u(["debbieA"])], 0),
-        u(["lilly", "babu"], [u(["joshuaS"]), u(["jamieS"])], 0)
-      ]),
-      CHACKO_ANNAMMA,
-      u(["pennamma"], [u(["shibuP"]), u(["shiny"]), u(["shancy"])])
-    ]);
-
-    const GRACEAMMA_BRANCH = u(["graceammaGF"], [
-      u(["graceammaDad"], [
-        u(["graceamma", "samachan"], [
-          u(["sunny", "annS"], [u(["alexanderS"]), u(["angelinaS"]), u(["israelS"]), u(["eliasS"])], 0),
-          u(["jensy", "chrisJ"], [u(["joshuaJ"]), u(["hannahJ"])], 0),
-          u(["justinG", "nizy"], [u(["eliG"]), u(["judeG"])], 0)
-        ], 0)
-      ], 0)
-    ], 0);
-
-    const IYPE_BRANCH = u(["iype", "annammaCh"], [
-      u(["johnC", "pannamma"], [
-        u(["marykutty", "matthew"], [u(["leena"]), u(["linish"]), u(["joelJohn"]), u(["jollyJohn"])], 0),
-        u(["thungemma"]),
-        u(["georgekutty", "susanG"], [u(["joanna"])], 0),
-        u(["saramma"], [u(["sheba1"]), u(["shibuS"]), u(["shane"])], 0),
-        u(["lissy", "joseL"], [u(["joelL"]), u(["joe"])], 0)
-      ], 0),
-      u(["alikutty", "johnVC"], [
-        u(["pappachen", "shirley"], [], 0),
-        u(["samkutty", "sheba2"], [], 0),
-        u(["chinnamma"]),
-        u(["kunyuamma"]),
-        u(["biju"])
-      ], 0),
-      CHACKO_ANNAMMA,
-      u(["samuel", "ammini"], [
-        u(["blessy"]),
-        u(["benji"]),
-        u(["betty", "prince"], [u(["aaron"])], 0),
-        u(["bensy"])
-      ], 0),
-      u(["abrahamKA", "carolyne"], [
-        u(["jaime"]),
-        u(["josh", "rachelJ"], [u(["landon"]), u(["conner"]), u(["crew"]), u(["lucy"])], 0),
-        u(["jennifer"])
-      ], 0)
-    ], 0);
-    CHACKO_ANNAMMA.bloodBy = new Map([[IYPE_BRANCH, 1]]);
-
-    const IYPE = u(["sharedGGF"], [IYPE_BRANCH, GRACEAMMA_BRANCH], 0);
-
-    const IMMEDIATE = (() => {
-      const shared = u(["nayan", "anita"], [u(["sonia"]), u(["kareena"])], 0);
-      const ansuyaDinesh = u(["ansuya", "dinesh"], [
-        u(["anitaP", "rajesh1"], [u(["nikhil1"]), u(["sanam"])], 1, null, true),
-        u(["deepali", "amit"], [u(["krishan"]), u(["aryana"])], 1),
-        shared
-      ], 0);
-      const chackoAnnamma = u(["annamma", "chackoC"], [
-        shared,
-        u(["ben", "marisa"], [], 0)
-      ], 0);
-      shared.bloodBy = new Map([[chackoAnnamma, 1]]);
-
-      // Patel - Ansuya's full ancestor line
-      const ansuyaLine = u(["jadav"], [
-        u(["hetta", "narottam"], [
-          u(["maniben", "ranchhod"], [ansuyaDinesh], 1, "mathur")
-        ], 1)
-      ]);
-
-      // Patel - Dinesh's full paternal & maternal ancestor lines
-      const chhaganlalImm = u(["chhaganlal", "kashiba"], [ansuyaDinesh], 0);
-      ansuyaDinesh.bloodBy = new Map([[chhaganlalImm, 1]]);
-      const dineshPatLine = u(["vasthabhai", "fatherVardha"], [
-        u(["vardha", "motherLallubhai"], [
-          u(["lallubhai", "kankuba"], [chhaganlalImm], 0)
-        ], 0)
-      ], 0);
-      const kabhaiImm = u(["kabhai", "divaliben"], [chhaganlalImm], 0);
-      chhaganlalImm.bloodBy = new Map([[kabhaiImm, 1]]);
-      const dineshMatLine = u(["harjibhai", "motherKabhai"], [kabhaiImm], 0);
-
-      // Chacko - Annamma's & Cherian's full ancestor lines
-      const annammaLine = u(["daniel", "aleyammaD"], [chackoAnnamma], 0);
-      const iypeImm = u(["iype", "annammaCh"], [chackoAnnamma], 0);
-      chackoAnnamma.bloodBy = new Map([[iypeImm, 1]]);
-      const cherianLine = u(["sharedGGF"], [iypeImm], 0);
-
-      return {
-        root: ansuyaLine,
-        attach: [dineshPatLine, dineshMatLine, annammaLine, cherianLine]
-      };
-    })();
-
-    const TREES_DEF = {
-      immediate: { label: "Immediate", root: IMMEDIATE.root, attach: IMMEDIATE.attach },
-      patel: { label: "Patel", root: PATEL, attach: [LALLUBHAI] },
-      chacko: { label: "Chacko", root: DANIEL, attach: [IYPE] }
-    };
-
     /* ============================================================================
        3. TREE LAYOUT ENGINE
     ============================================================================ */
@@ -1524,6 +1082,9 @@
     }
 
     function formatBloodLabel(da, db, targetId) {
+      const sex = PEOPLE[targetId]?.sex || "TBD";
+      const auntUncle = sex === "M" ? "Uncle" : sex === "F" ? "Aunt" : "Aunt / Uncle";
+      const nieceNephew = sex === "M" ? "Nephew" : sex === "F" ? "Niece" : "Niece / Nephew";
       if (da === 0 && db === 0) return "Self";
       if (db === 0) {
         if (da === 1) return "Parent";
@@ -1536,13 +1097,10 @@
         return "Great-".repeat(db - 2) + "Grandchild";
       }
       if (da === 1 && db === 1) return "Sibling";
-      if (da === 2 && db === 1) {
-        if (["rajesh1", "amit", "ben"].includes(targetId)) return "Uncle";
-        return "Aunt / Uncle";
-      }
-      if (da === 1 && db === 2) return "Niece / Nephew";
-      if (da > 2 && db === 1) return "Great-".repeat(da - 2) + "Aunt / Uncle";
-      if (da === 1 && db > 2) return "Great-".repeat(db - 2) + "Niece / Nephew";
+      if (da === 2 && db === 1) return auntUncle;
+      if (da === 1 && db === 2) return nieceNephew;
+      if (da > 2 && db === 1) return "Great-".repeat(da - 2) + auntUncle;
+      if (da === 1 && db > 2) return "Great-".repeat(db - 2) + nieceNephew;
       const c = Math.min(da, db) - 1;
       const rem = Math.abs(da - db);
       if (rem === 0) return `${ord(c)} Cousin`;
@@ -1554,11 +1112,6 @@
       if (rel[focusId]?.spouse === targetId) return { label: "Spouse", removed: false, byMarriage: true };
       if (rel[focusId]?.formerSpouse === targetId) return { label: "Former Spouse", removed: false, byMarriage: true, former: true };
 
-      // Explicit Uncle labels relative to Kareena
-      if (focusId === "kareena" && ["rajesh1", "amit", "ben"].includes(targetId)) {
-        return { label: "Uncle", removed: false, byMarriage: false };
-      }
-
       const lca = getBloodLCA(focusId, targetId);
       if (lca) {
         const label = formatBloodLabel(lca.da, lca.db, targetId);
@@ -1567,12 +1120,15 @@
       }
 
       if (checkSpouse) {
+        const tSex = PEOPLE[targetId]?.sex || "TBD";
+        const marriedAuntUncle = tSex === "M" ? "Uncle" : tSex === "F" ? "Aunt" : "Aunt / Uncle";
         const tsp = rel[targetId]?.spouse;
         if (tsp) {
           const via = getRelation(focusId, tsp, false);
           if (via && via.label !== "Connected by marriage") {
-            if (via.label === "Uncle") return { label: "Aunt (by marriage)", removed: false, byMarriage: true };
-            if (via.label === "Aunt / Uncle") return { label: "Aunt / Uncle (by marriage)", removed: false, byMarriage: true };
+            if (["Uncle", "Aunt", "Aunt / Uncle"].includes(via.label)) {
+              return { label: `${marriedAuntUncle} (by marriage)`, removed: false, byMarriage: true };
+            }
             return { label: via.label + " (by marriage)", removed: via.removed, byMarriage: true };
           }
         }
@@ -1580,8 +1136,9 @@
         if (tfsp) {
           const via = getRelation(focusId, tfsp, false);
           if (via && via.label !== "Connected by marriage") {
-            if (via.label === "Uncle") return { label: "Former Aunt (by marriage)", removed: false, byMarriage: true, former: true };
-            if (via.label === "Aunt / Uncle") return { label: "Former Aunt / Uncle", removed: false, byMarriage: true, former: true };
+            if (["Uncle", "Aunt", "Aunt / Uncle"].includes(via.label)) {
+              return { label: `Former ${marriedAuntUncle} (by marriage)`, removed: false, byMarriage: true, former: true };
+            }
             return { label: "Former " + via.label + " (by marriage)", removed: via.removed, byMarriage: true, former: true };
           }
         }
@@ -1837,7 +1394,7 @@
     /* ---- Card builder for Circle & Pathfinder ---- */
     function makePersonCard(id, sublabel, isSelected = false, compact = false) {
       const p = PEOPLE[id];
-      const padCls = compact ? "px-2 py-1 rounded-lg" : "px-3 py-2 rounded-xl";
+      const padCls = compact ? "px-2 py-1 rounded-lg" : "px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl";
       const btn = el("button", `b-card-bar w-full text-left ${padCls} border transition-all hover:shadow-sm` + (isSelected ? " card-selected" : ""));
       btn.type = "button";
       btn.dataset.personId = id;
@@ -1846,10 +1403,10 @@
       btn.style.borderColor = "var(--border)";
       btn.style.color = "var(--fg)";
 
-      const nameEl = el("div", compact ? "text-xs font-semibold leading-tight truncate" : "text-sm font-semibold leading-snug truncate", displayName(id));
+      const nameEl = el("div", compact ? "text-[11px] sm:text-xs font-semibold leading-tight truncate" : "text-xs sm:text-sm font-semibold leading-snug truncate", displayName(id));
       btn.appendChild(nameEl);
       if (sublabel) {
-        const subEl = el("div", compact ? "text-[10px] leading-tight mt-0.5 truncate" : "text-xs leading-tight mt-0.5 truncate", sublabel);
+        const subEl = el("div", compact ? "text-[10px] leading-tight mt-0.5 truncate" : "text-[11px] sm:text-xs leading-tight mt-0.5 truncate", sublabel);
         subEl.style.color = "var(--muted)";
         btn.appendChild(subEl);
       }
@@ -1877,10 +1434,14 @@
         "Sibling": 1,
         "Child": 2,
         "Uncle": 3,
+        "Aunt": 3,
         "Aunt / Uncle": 3,
+        "Uncle (by marriage)": 4,
         "Aunt (by marriage)": 4,
         "Aunt / Uncle (by marriage)": 4,
         "Sibling-in-law": 5,
+        "Nephew": 6,
+        "Niece": 6,
         "Niece / Nephew": 6,
         "Grandchild": 7
       };
@@ -1888,7 +1449,7 @@
       pickable.forEach((id) => {
         if (id === fid) return;
         const r = getRelation(fid, id);
-        const isDirectAuntUncleByMarriage = r.byMarriage && !r.former && (r.label === "Aunt (by marriage)" || r.label === "Aunt / Uncle (by marriage)");
+        const isDirectAuntUncleByMarriage = r.byMarriage && !r.former && ["Aunt (by marriage)", "Uncle (by marriage)", "Aunt / Uncle (by marriage)"].includes(r.label);
         const isCurrentSpouse = r.byMarriage && !r.former && r.label === "Spouse";
 
         if (!state.showRemoved && (r.removed || r.former || (r.byMarriage && !isCurrentSpouse && !isDirectAuntUncleByMarriage))) {
@@ -1899,7 +1460,7 @@
         const item = { id, lbl, da: r.da ?? 99, db: r.db ?? 99 };
         if (!r.byMarriage && (lbl === "Parent" || lbl.includes("Grandparent"))) {
           groups.ancestors.push(item);
-        } else if (isCurrentSpouse || isDirectAuntUncleByMarriage || (!r.byMarriage && ["Sibling", "Child", "Uncle", "Aunt / Uncle", "Niece / Nephew", "Grandchild"].includes(lbl))) {
+        } else if (isCurrentSpouse || isDirectAuntUncleByMarriage || (!r.byMarriage && ["Sibling", "Child", "Uncle", "Aunt", "Aunt / Uncle", "Nephew", "Niece", "Niece / Nephew", "Grandchild"].includes(lbl))) {
           groups.immediate.push(item);
         } else if (!r.byMarriage && lbl.startsWith("1st Cousin") && !lbl.includes("removed")) {
           groups.firstCousins.push(item);
@@ -2424,7 +1985,36 @@
       if (opts.preserveScroll) {
         vp.scrollTop = opts.prevScrollTop;
         vp.scrollLeft = opts.prevScrollLeft;
+      } else if (opts.autoCenter !== false) {
+        centerSelectedInTree(renderedLayout, Boolean(opts.smoothCenter));
       }
+    }
+
+    function findSelectedCoordsInLayout(layout, id) {
+      if (!layout) return null;
+      if (layout.nodes) {
+        const n = layout.nodes.find((x) => x.unit.people.includes(id) || x.unit.side === id);
+        if (n) return { x: n.x + H_CARD_W / 2, y: n.y + n.h / 2 };
+      } else if (layout.units) {
+        const uNode = layout.units.find((x) => x.people.includes(id));
+        if (uNode) {
+          const i = uNode.people.indexOf(id);
+          return { x: uNode.x + i * (CARD_W + COUPLE_GAP) + CARD_W / 2, y: uNode.y + CARD_H / 2 };
+        }
+        const sNode = (layout.sideCards || []).find((s) => s.id === id);
+        if (sNode) return { x: sNode.x + CARD_W / 2, y: sNode.y + CARD_H / 2 };
+      }
+      return null;
+    }
+
+    function centerSelectedInTree(layout, smooth = false) {
+      const pt = findSelectedCoordsInLayout(layout || currentRenderedTree, state.selectedId);
+      if (!pt) return;
+      requestAnimationFrame(() => {
+        const targetLeft = Math.max(0, pt.x * state.zoom - vp.clientWidth / 2);
+        const targetTop = Math.max(0, pt.y * state.zoom - vp.clientHeight / 2);
+        vp.scrollTo({ left: targetLeft, top: targetTop, behavior: smooth ? "smooth" : "auto" });
+      });
     }
 
     function applyZoom(tr) {
@@ -2674,7 +2264,7 @@
         const lbl = el("div", "text-[11px] font-bold uppercase tracking-wider", k.label);
         lbl.style.color = "var(--muted)";
         box.appendChild(lbl);
-        box.appendChild(el("div", "font-display font-bold text-2xl sm:text-3xl leading-tight tabular-nums", k.value));
+        box.appendChild(el("div", "font-display font-bold text-xl sm:text-3xl leading-tight tabular-nums", k.value));
         const sub = el("div", "text-[11px] leading-snug", k.sub);
         sub.style.color = "var(--muted)";
         box.appendChild(sub);
@@ -3141,10 +2731,10 @@
       const sw = el("span", "w-1.5 h-6 rounded-full shrink-0");
       sw.style.background = `var(--b-${brKey})`;
       accentBar.appendChild(sw);
-      accentBar.appendChild(el("h2", "font-display font-bold text-xl leading-tight", fullName(id)));
+      accentBar.appendChild(el("h2", "font-display font-bold text-lg sm:text-xl leading-tight", fullName(id)));
       head.appendChild(accentBar);
 
-      const metaRow = el("div", "flex flex-wrap items-center gap-2 pl-3.5");
+      const metaRow = el("div", "flex flex-wrap items-center gap-1.5 pl-3.5");
       const brPill = el("span", "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full border");
       brPill.style.background = "var(--surface-2)";
       brPill.style.borderColor = "var(--border)";
@@ -3155,10 +2745,29 @@
       brPill.appendChild(document.createTextNode(BRANCH_LABELS[brKey] || "Immediate"));
       metaRow.appendChild(brPill);
 
+      if (p.passed || p.died) {
+        const memPill = el("span", "text-[11px] font-medium px-2 py-0.5 rounded-full border", p.died ? `Passed (${p.died})` : "Passed away");
+        memPill.style.background = "var(--surface-2)";
+        memPill.style.borderColor = "var(--border)";
+        memPill.style.color = "var(--muted)";
+        metaRow.appendChild(memPill);
+      }
+      if (p.location) {
+        const locPill = el("span", "text-[11px] font-medium px-2 py-0.5 rounded-full border", p.location);
+        locPill.style.background = "var(--surface-2)";
+        locPill.style.borderColor = "var(--border)";
+        locPill.style.color = "var(--muted)";
+        metaRow.appendChild(locPill);
+      }
       if (p.born) {
         const born = el("span", "text-xs font-medium tabular-nums", "Born " + fmtDate(p.born));
         born.style.color = "var(--muted)";
         metaRow.appendChild(born);
+      }
+      if (p.maidenName) {
+        const mn = el("span", "text-xs", `née ${p.maidenName}`);
+        mn.style.color = "var(--muted)";
+        metaRow.appendChild(mn);
       }
       head.appendChild(metaRow);
       body.appendChild(head);
@@ -3185,7 +2794,8 @@
       }
       if (relBox.children.length) body.appendChild(relBox);
 
-      // Action button: focus view on selected person
+      // Action buttons: Focus View + Pathfinder shortcut
+      const actions = el("div", "flex flex-col gap-2");
       if (state.focusId !== id) {
         const focusBtn = el("button", "w-full px-3 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90", `Focus View on ${firstName(id)}`);
         focusBtn.type = "button";
@@ -3197,8 +2807,23 @@
           setMode("circle");
           renderPanel();
         });
-        body.appendChild(focusBtn);
+        actions.appendChild(focusBtn);
       }
+      if (id !== state.meId && !p.ph) {
+        const pathBtn = el("button", "w-full px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors hover:opacity-85", "See how we're connected →");
+        pathBtn.type = "button";
+        pathBtn.style.background = "var(--surface-2)";
+        pathBtn.style.borderColor = "var(--border)";
+        pathBtn.style.color = "var(--fg)";
+        pathBtn.addEventListener("click", () => {
+          state.pfA = state.meId;
+          state.pfB = id;
+          closeMobileSheet();
+          setMode("pathfinder");
+        });
+        actions.appendChild(pathBtn);
+      }
+      if (actions.children.length) body.appendChild(actions);
 
       // Family lists
       const addField = (label, node) => {
@@ -3222,6 +2847,14 @@
         noteEl.style.color = "var(--muted)";
         addField("Notes", noteEl);
       }
+
+      // Suggest an update link
+      const suggestBtn = el("button", "text-left text-[11px] font-medium pt-2 border-t hover:underline cursor-pointer bg-transparent border-x-0 border-b-0", "Spot something missing? Suggest an update");
+      suggestBtn.type = "button";
+      suggestBtn.style.borderColor = "var(--border)";
+      suggestBtn.style.color = "var(--muted)";
+      suggestBtn.addEventListener("click", () => openSuggestModal(id));
+      body.appendChild(suggestBtn);
     }
 
     /* ============================================================================
@@ -3312,9 +2945,44 @@
     $("whoami-modal").addEventListener("click", (e) => {
       if (e.target === $("whoami-modal")) closeWhoAmI();
     });
+    let suggestTargetId = null;
+    function openSuggestModal(id) {
+      suggestTargetId = id;
+      $("suggest-person-label").textContent = `About: ${fullName(id)}`;
+      $("suggest-text").value = "";
+      $("suggest-status").textContent = "Copy and text it to Kareena!";
+      $("suggest-copy").textContent = "Copy update message";
+      $("suggest-modal").hidden = false;
+      setTimeout(() => $("suggest-text").focus(), 20);
+    }
+    function closeSuggestModal() {
+      $("suggest-modal").hidden = true;
+    }
+    $("suggest-close").addEventListener("click", closeSuggestModal);
+    $("suggest-modal").addEventListener("click", (e) => {
+      if (e.target === $("suggest-modal")) closeSuggestModal();
+    });
+    $("suggest-copy").addEventListener("click", async () => {
+      const note = $("suggest-text").value.trim();
+      const targetName = suggestTargetId ? fullName(suggestTargetId) : "Family Tree";
+      const msg = note
+        ? `Family Tree update for ${targetName}: ${note}`
+        : `Family Tree update for ${targetName}: `;
+      try {
+        await navigator.clipboard.writeText(msg);
+        $("suggest-status").textContent = "Copied! Paste it into a text or WhatsApp.";
+        $("suggest-copy").textContent = "Copied ✓";
+      } catch {
+        $("suggest-text").value = msg;
+        $("suggest-text").select();
+        $("suggest-status").textContent = "Selected — copy and text it to Kareena!";
+      }
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!$("whoami-modal").hidden) closeWhoAmI();
+        if (!$("suggest-modal").hidden) closeSuggestModal();
+        else if (!$("whoami-modal").hidden) closeWhoAmI();
         else if (state.mobileSheetOpen) closeMobileSheet();
       }
     });
@@ -3430,6 +3098,9 @@
       state.zoom = clamp((vp.clientWidth - 16) / tr.W, 0.2, 1);
       applyZoom(tr);
       vp.scrollTo(0, 0);
+    });
+    $("z-center").addEventListener("click", () => {
+      centerSelectedInTree(currentRenderedTree, true);
     });
 
     // Drag to pan tree viewport

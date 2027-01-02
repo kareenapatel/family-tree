@@ -1304,7 +1304,13 @@
       const p = PEOPLE[id];
       if (!p) return "";
       if (p.ph) return p.first || p.name || "?";
-      return [p.first, p.maidenName ? `(${p.maidenName})` : "", p.last].filter(Boolean).join(" ");
+      const midInit = (p.middle || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((w) => w.replace(/\.+$/, "")[0].toUpperCase() + ".")
+        .join(" ");
+      return [p.first, midInit, p.maidenName ? `(${p.maidenName})` : "", p.last].filter(Boolean).join(" ");
     };
     const isMobileViewport = () => window.innerWidth < 1024;
 
@@ -1339,6 +1345,10 @@
       if (!PEOPLE[id] || !rel[id]) return;
       state.selectedId = id;
       state.highlightActive = true;
+      if (state.mode === "suggest" && !PEOPLE[id].ph) {
+        suggestKind = "edit";
+        suggestTargetId = id;
+      }
       if (opts.focus) state.focusId = id;
       const pref = preferredTreeForPerson(id);
       const desiredTree = opts.treeKey || (
@@ -2984,6 +2994,18 @@
       const root = $("view-suggest");
       root.replaceChildren();
 
+      const isEdit = suggestKind === "edit";
+      if (isEdit) {
+        if (!suggestTargetId || !PEOPLE[suggestTargetId] || PEOPLE[suggestTargetId].ph) {
+          suggestTargetId = state.selectedId && !PEOPLE[state.selectedId]?.ph ? state.selectedId : state.meId;
+        }
+        if (state.selectedId !== suggestTargetId) {
+          state.selectedId = suggestTargetId;
+          state.highlightActive = true;
+        }
+        renderPanel();
+      }
+
       const hdr = el("div", "flex flex-wrap items-start justify-between gap-3 border-b pb-3.5");
       hdr.style.borderColor = "var(--border)";
       const titleWrap = el("div");
@@ -3014,7 +3036,6 @@
       hdr.appendChild(modeToggle);
       root.appendChild(hdr);
 
-      const isEdit = suggestKind === "edit";
       const currentPerson = isEdit && suggestTargetId ? PEOPLE[suggestTargetId] : null;
 
       const form = el("form", "flex flex-col gap-4");
@@ -3054,6 +3075,8 @@
         });
         sel.addEventListener("change", () => {
           suggestTargetId = sel.value;
+          state.selectedId = sel.value;
+          state.highlightActive = true;
           renderSuggestForm();
         });
         form.appendChild(makeField("Who are you updating?", sel));
@@ -3124,7 +3147,7 @@
       const fResidence = styleInput(el("input"));
       fResidence.type = "text";
       fResidence.value = currentPerson?.residence || "";
-      fResidence.placeholder = "e.g., Austin, TX";
+      fResidence.placeholder = "City, state, or country (e.g., Austin, TX or India)";
       grid.appendChild(makeField("Current residence", fResidence));
 
       const fPassedWrap = el("div", "flex items-center gap-3 pt-1 sm:col-span-2");

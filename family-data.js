@@ -49,8 +49,8 @@ const PEOPLE = {
 
   nikhil1: { first: "Nikhil", last: "Patel", branch: "immediate", sex: "M" },
   sanam: { first: "Sanam", last: "Patel", branch: "immediate", sex: "TBD" },
-  sonia: { first: "Sonia", last: "Patel", born: "2000", branch: "immediate", sex: "F" },
-  kareena: { first: "Kareena", last: "Patel", born: "2001-11", branch: "immediate", sex: "F" },
+  sonia: { first: "Sonia", middle: "Monique", last: "Patel", born: "2000-03-06", branch: "immediate", sex: "F" },
+  kareena: { first: "Kareena", middle: "Yasmine", last: "Patel", born: "2001-11-02", branch: "immediate", sex: "F" },
   krishan: { first: "Krishan", last: "Patel", branch: "immediate", sex: "M" },
   aryana: { first: "Aryanna", last: "Patel", branch: "immediate", sex: "F", note: "Also spelled Aryana." },
 
@@ -174,7 +174,7 @@ const PEOPLE = {
 
   // ---- Chacko immediate ----
   annamma: { first: "Annamma", last: "Chacko", born: "1941-07", branch: "annamma", sex: "F" },
-  ben: { first: "Benjamin", last: "Chacko", born: "1979-09-11", branch: "immediate", sex: "M" },
+  ben: { first: "Benjamin", middle: "John", last: "Chacko", born: "1979-09-11", branch: "immediate", sex: "M" },
   marisa: { first: "Marisa", last: "Chacko", branch: "immediate", sex: "F" },
 
   // ---- Chacko · Annamma's side (Daniel Yohannan) ----

@@ -864,7 +864,7 @@
   </div>
 
   <!-- Family Data (Single Source of Truth) -->
-  <script src="family-data.js?v=3"></script>
+  <script src="family-data.js?v=4"></script>
   <script>
     /* ============================================================================
        3. TREE LAYOUT ENGINE
@@ -1413,6 +1413,19 @@
       else if (state.mode === "suggest") renderSuggestForm();
     }
 
+    const inlineMeta = (id) => {
+      const p = PEOPLE[id];
+      if (!p || p.ph) return "";
+      const parts = [];
+      if (p.born) {
+        const q = p.born.endsWith("?") ? "?" : "";
+        const yr = p.born.replace("?", "").split("-")[0];
+        if (yr) parts.push(yr + q);
+      }
+      if (p.sex === "M" || p.sex === "F") parts.push(p.sex);
+      return parts.join(" ");
+    };
+
     /* ---- Card builder for Circle & Pathfinder ---- */
     function makePersonCard(id, sublabel, isSelected = false, compact = false) {
       const p = PEOPLE[id];
@@ -1425,12 +1438,24 @@
       btn.style.borderColor = "var(--border)";
       btn.style.color = "var(--fg)";
 
-      const nameEl = el("div", compact ? "text-[11px] sm:text-xs font-semibold leading-tight truncate" : "text-xs sm:text-sm font-semibold leading-snug truncate", displayName(id));
-      btn.appendChild(nameEl);
+      const meta = inlineMeta(id);
       if (sublabel) {
-        const subEl = el("div", compact ? "text-[10px] leading-tight mt-0.5 truncate" : "text-[11px] sm:text-xs leading-tight mt-0.5 truncate", sublabel);
+        const nameEl = el("div", compact ? "text-[11px] sm:text-xs font-semibold leading-tight" : "text-xs sm:text-sm font-semibold leading-snug", displayName(id));
+        btn.appendChild(nameEl);
+        const subText = meta ? `${sublabel} · ${meta}` : sublabel;
+        const subEl = el("div", compact ? "text-[10px] leading-tight mt-0.5 tabular-nums" : "text-[11px] sm:text-xs leading-tight mt-0.5 tabular-nums", subText);
         subEl.style.color = "var(--muted)";
         btn.appendChild(subEl);
+      } else {
+        const nameEl = el("div", compact ? "flex flex-wrap items-baseline gap-x-1.5 text-[11px] sm:text-xs font-semibold leading-tight" : "flex flex-wrap items-baseline gap-x-1.5 text-xs sm:text-sm font-semibold leading-snug");
+        nameEl.appendChild(el("span", "", displayName(id)));
+        if (meta) {
+          const metaSpan = el("span", "text-[10px] font-normal tabular-nums shrink-0", meta);
+          metaSpan.style.color = "var(--muted)";
+          metaSpan.style.opacity = "0.8";
+          nameEl.appendChild(metaSpan);
+        }
+        btn.appendChild(nameEl);
       }
       return btn;
     }
@@ -1888,10 +1913,14 @@
             tag.style.background = "var(--surface-2)";
             tag.style.color = "var(--muted)";
             row.appendChild(tag);
-          } else if (p.born && id === state.selectedId) {
-            const yr = el("span", "text-[10px] tabular-nums shrink-0", p.born.slice(0, 4));
-            yr.style.color = "var(--muted)";
-            row.appendChild(yr);
+          } else {
+            const meta = inlineMeta(id);
+            if (meta) {
+              const mEl = el("span", "text-[10px] font-normal tabular-nums shrink-0", meta);
+              mEl.style.color = "var(--muted)";
+              mEl.style.opacity = "0.8";
+              row.appendChild(mEl);
+            }
           }
           inner.appendChild(row);
         });
@@ -1985,12 +2014,15 @@
           c.type = "button";
           c.dataset.personId = id;
           c.style.cssText = `left:${x}px;top:${y}px;width:${CARD_W}px;height:${CARD_H}px;border-left-color:var(--b-${p.branch || "immediate"});`;
-          c.appendChild(el("div", "text-xs font-semibold leading-tight line-clamp-2", displayName(id)));
-          if (p.born && id === state.selectedId) {
-            const b = el("div", "text-[11px] mt-0.5 tabular-nums", "b. " + fmtDate(p.born));
-            b.style.color = "var(--muted)";
-            c.appendChild(b);
+          const nm = el("div", "text-xs font-semibold leading-tight line-clamp-2", displayName(id));
+          const meta = inlineMeta(id);
+          if (meta) {
+            const mEl = el("span", "ml-1 font-normal tabular-nums text-[10px]", meta);
+            mEl.style.color = "var(--muted)";
+            mEl.style.opacity = "0.8";
+            nm.appendChild(mEl);
           }
+          c.appendChild(nm);
           stage.appendChild(c);
         };
 

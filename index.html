@@ -574,6 +574,15 @@
           </svg>
           Insights
         </button>
+        <button id="mode-suggest" type="button" role="tab" aria-selected="false"
+          class="tab-btn inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          Suggest Update
+        </button>
       </nav>
 
       <!-- Global Search Combobox -->
@@ -726,6 +735,10 @@
 
         <!-- VIEW 4: INSIGHTS DASHBOARD -->
         <section id="view-insights" hidden class="flex flex-col gap-4"></section>
+
+        <!-- VIEW 5: SUGGEST UPDATE FORM -->
+        <section id="view-suggest" hidden class="rounded-2xl border p-4 sm:p-6 flex flex-col gap-5"
+          style="background: var(--surface); border-color: var(--border);"></section>
       </main>
 
       <!-- Mobile Sheet Backdrop -->
@@ -851,7 +864,7 @@
   </div>
 
   <!-- Family Data (Single Source of Truth) -->
-  <script src="family-data.js"></script>
+  <script src="family-data.js?v=3"></script>
   <script>
     /* ============================================================================
        3. TREE LAYOUT ENGINE
@@ -1250,6 +1263,7 @@
       history: [initialMe],
       histIdx: 0,
       mobileSheetOpen: false,
+      highlightActive: true,
       insightsAllGens: false,
       insightsSelectedName: null,
       insightsSelectedMonth: null
@@ -1276,26 +1290,21 @@
       return idx === -1 ? BRANCH_ORDER.length : idx;
     };
 
-    const firstName = (id) => (PEOPLE[id]?.name || "").split(" ")[0];
+    const firstName = (id) => {
+      const p = PEOPLE[id];
+      return p ? (p.first || "").split(" ")[0] : "";
+    };
     const fullName = (id) => {
       const p = PEOPLE[id];
       if (!p) return "";
-      if (p.middle) {
-        const parts = p.name.trim().split(/\s+/);
-        if (parts.length >= 2) return [parts[0], p.middle, ...parts.slice(1)].join(" ");
-      }
-      return p.name;
+      if (p.ph) return p.first || p.name || "?";
+      return [p.first, p.middle, p.maidenName ? `(${p.maidenName})` : "", p.last].filter(Boolean).join(" ");
     };
     const displayName = (id) => {
       const p = PEOPLE[id];
       if (!p) return "";
-      if (p.ph) return p.name;
-      const tokens = p.name.trim().split(/\s+/);
-      const coreIdxs = [];
-      tokens.forEach((t, i) => { if (!t.startsWith("(")) coreIdxs.push(i); });
-      if (coreIdxs.length <= 2) return p.name;
-      const keepCore = new Set([coreIdxs[0], coreIdxs[coreIdxs.length - 1]]);
-      return tokens.filter((t, i) => t.startsWith("(") || keepCore.has(i)).join(" ");
+      if (p.ph) return p.first || p.name || "?";
+      return [p.first, p.maidenName ? `(${p.maidenName})` : "", p.last].filter(Boolean).join(" ");
     };
     const isMobileViewport = () => window.innerWidth < 1024;
 
@@ -1329,6 +1338,7 @@
     function selectPerson(id, opts = {}) {
       if (!PEOPLE[id] || !rel[id]) return;
       state.selectedId = id;
+      state.highlightActive = true;
       if (opts.focus) state.focusId = id;
       const pref = preferredTreeForPerson(id);
       const desiredTree = opts.treeKey || (
@@ -1358,6 +1368,7 @@
       state.meId = id;
       state.focusId = id;
       state.selectedId = id;
+      state.highlightActive = true;
       state.treeKey = preferredTreeForPerson(id);
       state.treeKeyManual = false;
       state.pfA = id;
@@ -1376,7 +1387,7 @@
 
     function setMode(mode) {
       state.mode = mode;
-      ["circle", "tree", "pathfinder", "insights"].forEach((m) => {
+      ["circle", "tree", "pathfinder", "insights", "suggest"].forEach((m) => {
         $("mode-" + m).setAttribute("aria-selected", String(m === mode));
         $("view-" + m).hidden = m !== mode;
       });
@@ -1389,13 +1400,14 @@
       else if (state.mode === "tree") renderTree();
       else if (state.mode === "pathfinder") renderPathfinder();
       else if (state.mode === "insights") renderInsights();
+      else if (state.mode === "suggest") renderSuggestForm();
     }
 
     /* ---- Card builder for Circle & Pathfinder ---- */
     function makePersonCard(id, sublabel, isSelected = false, compact = false) {
       const p = PEOPLE[id];
       const padCls = compact ? "px-2 py-1 rounded-lg" : "px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl";
-      const btn = el("button", `b-card-bar w-full text-left ${padCls} border transition-all hover:shadow-sm` + (isSelected ? " card-selected" : ""));
+      const btn = el("button", `b-card-bar w-full text-left ${padCls} border transition-all hover:shadow-sm` + (isSelected && state.highlightActive ? " card-selected" : ""));
       btn.type = "button";
       btn.dataset.personId = id;
       btn.dataset.branch = p.branch || "immediate";
@@ -1841,7 +1853,7 @@
 
         if (node.showSide && u.side) {
           const sp = PEOPLE[u.side];
-          const sideRow = el("button", "h-node-row text-[11px]" + (u.side === state.selectedId ? " row-selected" : ""));
+          const sideRow = el("button", "h-node-row text-[11px]" + (u.side === state.selectedId && state.highlightActive ? " row-selected" : ""));
           sideRow.type = "button";
           sideRow.dataset.personId = u.side;
           sideRow.style.flex = "0 0 24px";
@@ -1856,7 +1868,7 @@
             inner.appendChild(el("div", "h-node-divider" + (u.divorced ? " divorced" : "")));
           }
           const p = PEOPLE[id];
-          const row = el("button", "h-node-row" + (p.ph ? " ph" : "") + (id === state.selectedId ? " row-selected" : ""));
+          const row = el("button", "h-node-row" + (p.ph ? " ph" : "") + (id === state.selectedId && state.highlightActive ? " row-selected" : ""));
           row.type = "button";
           row.dataset.personId = id;
           const nameSpan = el("span", "text-xs font-semibold truncate", displayName(id));
@@ -1959,7 +1971,7 @@
 
         const mkCard = (id, x, y) => {
           const p = PEOPLE[id];
-          const c = el("button", "tree-card" + (p.ph ? " ph" : "") + (id === state.selectedId ? " card-selected" : ""));
+          const c = el("button", "tree-card" + (p.ph ? " ph" : "") + (id === state.selectedId && state.highlightActive ? " card-selected" : ""));
           c.type = "button";
           c.dataset.personId = id;
           c.style.cssText = `left:${x}px;top:${y}px;width:${CARD_W}px;height:${CARD_H}px;border-left-color:var(--b-${p.branch || "immediate"});`;
@@ -2752,12 +2764,19 @@
         memPill.style.color = "var(--muted)";
         metaRow.appendChild(memPill);
       }
-      if (p.location) {
-        const locPill = el("span", "text-[11px] font-medium px-2 py-0.5 rounded-full border", p.location);
-        locPill.style.background = "var(--surface-2)";
-        locPill.style.borderColor = "var(--border)";
-        locPill.style.color = "var(--muted)";
-        metaRow.appendChild(locPill);
+      if (p.birthPlace) {
+        const bpPill = el("span", "text-[11px] font-medium px-2 py-0.5 rounded-full border", `Born in ${p.birthPlace}`);
+        bpPill.style.background = "var(--surface-2)";
+        bpPill.style.borderColor = "var(--border)";
+        bpPill.style.color = "var(--muted)";
+        metaRow.appendChild(bpPill);
+      }
+      if (p.residence) {
+        const resPill = el("span", "text-[11px] font-medium px-2 py-0.5 rounded-full border", `Lives in ${p.residence}`);
+        resPill.style.background = "var(--surface-2)";
+        resPill.style.borderColor = "var(--border)";
+        resPill.style.color = "var(--muted)";
+        metaRow.appendChild(resPill);
       }
       if (p.born) {
         const born = el("span", "text-xs font-medium tabular-nums", "Born " + fmtDate(p.born));
@@ -2946,14 +2965,294 @@
       if (e.target === $("whoami-modal")) closeWhoAmI();
     });
     let suggestTargetId = null;
+    let suggestKind = "edit"; // "edit" | "add"
+
+    function openSuggestPage(id = null) {
+      if (id && PEOPLE[id] && !PEOPLE[id].ph) {
+        suggestKind = "edit";
+        suggestTargetId = id;
+      } else {
+        suggestKind = "edit";
+        suggestTargetId = state.selectedId && !PEOPLE[state.selectedId]?.ph ? state.selectedId : state.meId;
+      }
+      closeMobileSheet();
+      setMode("suggest");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSuggestForm() {
+      const root = $("view-suggest");
+      root.replaceChildren();
+
+      const hdr = el("div", "flex flex-wrap items-start justify-between gap-3 border-b pb-3.5");
+      hdr.style.borderColor = "var(--border)";
+      const titleWrap = el("div");
+      titleWrap.appendChild(el("h2", "font-display font-bold text-lg sm:text-xl leading-tight", "Suggest a Family Tree Update"));
+      const sub = el("p", "text-xs sm:text-sm mt-0.5", "Fill out what you know below and copy the summary to text or WhatsApp to Kareena.");
+      sub.style.color = "var(--muted)";
+      titleWrap.appendChild(sub);
+      hdr.appendChild(titleWrap);
+
+      const modeToggle = el("div", "inline-flex rounded-lg p-0.5 border shrink-0");
+      modeToggle.style.background = "var(--surface-2)";
+      modeToggle.style.borderColor = "var(--border)";
+      [
+        { key: "edit", label: "Edit existing person" },
+        { key: "add", label: "Add new person" }
+      ].forEach(({ key, label }) => {
+        const b = el("button", "px-2.5 py-1 text-xs font-semibold rounded-md transition-colors", label);
+        b.type = "button";
+        const active = suggestKind === key;
+        b.style.background = active ? "var(--accent)" : "transparent";
+        b.style.color = active ? "var(--accent-fg)" : "var(--muted)";
+        b.addEventListener("click", () => {
+          suggestKind = key;
+          renderSuggestForm();
+        });
+        modeToggle.appendChild(b);
+      });
+      hdr.appendChild(modeToggle);
+      root.appendChild(hdr);
+
+      const isEdit = suggestKind === "edit";
+      const currentPerson = isEdit && suggestTargetId ? PEOPLE[suggestTargetId] : null;
+
+      const form = el("form", "flex flex-col gap-4");
+      form.addEventListener("submit", (e) => e.preventDefault());
+
+      const makeField = (labelText, inputEl, hintText) => {
+        const wrap = el("div", "flex flex-col gap-1");
+        const lbl = el("label", "text-xs font-semibold", labelText);
+        lbl.style.color = "var(--muted)";
+        wrap.appendChild(lbl);
+        wrap.appendChild(inputEl);
+        if (hintText) {
+          const h = el("span", "text-[11px]", hintText);
+          h.style.color = "var(--muted)";
+          wrap.appendChild(h);
+        }
+        return wrap;
+      };
+
+      const styleInput = (node) => {
+        node.className = "w-full px-3 py-2 rounded-xl border text-xs sm:text-sm";
+        node.style.background = "var(--surface-2)";
+        node.style.borderColor = "var(--border)";
+        node.style.color = "var(--fg)";
+        return node;
+      };
+
+      // Existing person selector when editing
+      if (isEdit) {
+        const sel = styleInput(el("select"));
+        sel.setAttribute("aria-label", "Select person to update");
+        pickable.forEach((id) => {
+          const o = el("option", "", fullName(id));
+          o.value = id;
+          if (id === suggestTargetId) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => {
+          suggestTargetId = sel.value;
+          renderSuggestForm();
+        });
+        form.appendChild(makeField("Who are you updating?", sel));
+      }
+
+      const nameGrid = el("div", "grid grid-cols-1 sm:grid-cols-3 gap-3.5");
+      const fFirst = styleInput(el("input"));
+      fFirst.type = "text";
+      fFirst.value = currentPerson ? (currentPerson.first || "") : "";
+      fFirst.placeholder = "e.g., Priya";
+      nameGrid.appendChild(makeField("First name", fFirst));
+
+      const fMiddle = styleInput(el("input"));
+      fMiddle.type = "text";
+      fMiddle.value = currentPerson ? (currentPerson.middle || "") : "";
+      fMiddle.placeholder = "Optional";
+      nameGrid.appendChild(makeField("Middle name", fMiddle));
+
+      const fLast = styleInput(el("input"));
+      fLast.type = "text";
+      fLast.value = currentPerson ? (currentPerson.last || "") : "";
+      fLast.placeholder = "e.g., Patel";
+      nameGrid.appendChild(makeField("Last name", fLast));
+      form.appendChild(nameGrid);
+
+      const grid = el("div", "grid grid-cols-1 sm:grid-cols-2 gap-3.5");
+
+      const fMaiden = styleInput(el("input"));
+      fMaiden.type = "text";
+      fMaiden.value = currentPerson?.maidenName || "";
+      fMaiden.placeholder = "Optional";
+      grid.appendChild(makeField("Maiden name", fMaiden));
+
+      const fBranch = styleInput(el("select"));
+      BRANCH_ORDER.forEach((br) => {
+        const o = el("option", "", BRANCH_LABELS[br]);
+        o.value = br;
+        if ((currentPerson?.branch || "immediate") === br) o.selected = true;
+        fBranch.appendChild(o);
+      });
+      grid.appendChild(makeField("Lineage / Branch", fBranch));
+
+      const fSex = styleInput(el("select"));
+      [
+        { v: "TBD", l: "TBD / Not specified" },
+        { v: "F", l: "Female" },
+        { v: "M", l: "Male" }
+      ].forEach(({ v, l }) => {
+        const o = el("option", "", l);
+        o.value = v;
+        if ((currentPerson?.sex || "TBD") === v) o.selected = true;
+        fSex.appendChild(o);
+      });
+      grid.appendChild(makeField("Male / Female", fSex));
+
+      const fBorn = styleInput(el("input"));
+      fBorn.type = "text";
+      fBorn.value = currentPerson?.born || "";
+      fBorn.placeholder = "YYYY, YYYY-MM, or YYYY-MM-DD (add ? if approx)";
+      grid.appendChild(makeField("Birthday", fBorn));
+
+      const fBirthPlace = styleInput(el("input"));
+      fBirthPlace.type = "text";
+      fBirthPlace.value = currentPerson?.birthPlace || "";
+      fBirthPlace.placeholder = "e.g., Gujarat, India";
+      grid.appendChild(makeField("Place of birth", fBirthPlace));
+
+      const fResidence = styleInput(el("input"));
+      fResidence.type = "text";
+      fResidence.value = currentPerson?.residence || "";
+      fResidence.placeholder = "e.g., Austin, TX";
+      grid.appendChild(makeField("Current residence", fResidence));
+
+      const fPassedWrap = el("div", "flex items-center gap-3 pt-1 sm:col-span-2");
+      const fPassedLbl = el("label", "inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none");
+      fPassedLbl.style.color = "var(--fg)";
+      const fPassed = el("input");
+      fPassed.type = "checkbox";
+      fPassed.checked = Boolean(currentPerson?.passed);
+      fPassedLbl.appendChild(fPassed);
+      fPassedLbl.appendChild(document.createTextNode("Passed away"));
+      fPassedWrap.appendChild(fPassedLbl);
+
+      const fDied = styleInput(el("input"));
+      fDied.type = "text";
+      fDied.value = currentPerson?.died || "";
+      fDied.placeholder = "Year or age (optional, e.g., 2012 or age 72)";
+      fDied.className = "flex-1 px-3 py-1.5 rounded-xl border text-xs sm:text-sm";
+      fDied.disabled = !fPassed.checked;
+      fDied.style.opacity = fPassed.checked ? "1" : "0.5";
+      fPassed.addEventListener("change", () => {
+        fDied.disabled = !fPassed.checked;
+        fDied.style.opacity = fPassed.checked ? "1" : "0.5";
+        updatePreview();
+      });
+      fPassedWrap.appendChild(fDied);
+      grid.appendChild(fPassedWrap);
+
+      form.appendChild(grid);
+
+      const fRel = styleInput(el("input"));
+      fRel.type = "text";
+      fRel.placeholder = isEdit
+        ? "e.g., Married to Alex in 2024; add new baby Maya"
+        : "e.g., Child of John & Mary, married to ...";
+      form.appendChild(makeField(isEdit ? "Relationship changes (spouse, kids, parents, divorce)" : "How are they related?", fRel));
+
+      const fNote = styleInput(el("textarea"));
+      fNote.rows = 3;
+      fNote.value = currentPerson?.note || "";
+      fNote.placeholder = "Any other notes, alternate spellings, or details…";
+      form.appendChild(makeField("Notes / other details", fNote));
+
+      // Live summary preview + actions
+      const previewBox = el("div", "rounded-xl border p-3.5 flex flex-col gap-2.5");
+      previewBox.style.background = "var(--bg)";
+      previewBox.style.borderColor = "var(--border)";
+      const pLbl = el("div", "text-[11px] font-bold uppercase tracking-wider", "Message preview");
+      pLbl.style.color = "var(--muted)";
+      previewBox.appendChild(pLbl);
+      const previewPre = el("pre", "text-xs whitespace-pre-wrap font-sans leading-relaxed m-0");
+      previewPre.style.color = "var(--fg)";
+      previewBox.appendChild(previewPre);
+
+      const buildMsg = () => {
+        const lines = [];
+        if (isEdit && currentPerson) {
+          lines.push(`Family Tree update for ${fullName(suggestTargetId)}:`);
+          if (fFirst.value.trim() !== (currentPerson.first || "")) lines.push(`- First name: ${fFirst.value.trim() || "(remove)"}`);
+          if (fMiddle.value.trim() !== (currentPerson.middle || "")) lines.push(`- Middle name: ${fMiddle.value.trim() || "(remove)"}`);
+          if (fLast.value.trim() !== (currentPerson.last || "")) lines.push(`- Last name: ${fLast.value.trim() || "(remove)"}`);
+          if (fMaiden.value.trim() !== (currentPerson.maidenName || "")) lines.push(`- Maiden name: ${fMaiden.value.trim() || "(remove)"}`);
+          if (fBranch.value !== (currentPerson.branch || "immediate")) lines.push(`- Lineage: ${BRANCH_LABELS[fBranch.value]}`);
+          if (fSex.value !== (currentPerson.sex || "TBD")) lines.push(`- Sex: ${fSex.value}`);
+          if (fBorn.value.trim() !== (currentPerson.born || "")) lines.push(`- Birthday: ${fBorn.value.trim() || "(remove)"}`);
+          if (fBirthPlace.value.trim() !== (currentPerson.birthPlace || "")) lines.push(`- Place of birth: ${fBirthPlace.value.trim() || "(remove)"}`);
+          if (fResidence.value.trim() !== (currentPerson.residence || "")) lines.push(`- Current residence: ${fResidence.value.trim() || "(remove)"}`);
+          if (fPassed.checked !== Boolean(currentPerson.passed) || fDied.value.trim() !== (currentPerson.died || "")) {
+            lines.push(`- Passed away: ${fPassed.checked ? "Yes" + (fDied.value.trim() ? ` (${fDied.value.trim()})` : "") : "No"}`);
+          }
+          if (fRel.value.trim()) lines.push(`- Relationships: ${fRel.value.trim()}`);
+          if (fNote.value.trim() !== (currentPerson.note || "")) lines.push(`- Notes: ${fNote.value.trim() || "(remove)"}`);
+          if (lines.length === 1) lines.push("- (No changes entered yet)");
+        } else {
+          lines.push("Family Tree — Add new person:");
+          if (fFirst.value.trim()) lines.push(`- First name: ${fFirst.value.trim()}`);
+          if (fMiddle.value.trim()) lines.push(`- Middle name: ${fMiddle.value.trim()}`);
+          if (fLast.value.trim()) lines.push(`- Last name: ${fLast.value.trim()}`);
+          if (fMaiden.value.trim()) lines.push(`- Maiden name: ${fMaiden.value.trim()}`);
+          lines.push(`- Lineage: ${BRANCH_LABELS[fBranch.value]}`);
+          if (fSex.value !== "TBD") lines.push(`- Sex: ${fSex.value}`);
+          if (fBorn.value.trim()) lines.push(`- Birthday: ${fBorn.value.trim()}`);
+          if (fBirthPlace.value.trim()) lines.push(`- Place of birth: ${fBirthPlace.value.trim()}`);
+          if (fResidence.value.trim()) lines.push(`- Current residence: ${fResidence.value.trim()}`);
+          if (fPassed.checked) lines.push(`- Passed away: Yes${fDied.value.trim() ? ` (${fDied.value.trim()})` : ""}`);
+          if (fRel.value.trim()) lines.push(`- Relationships: ${fRel.value.trim()}`);
+          if (fNote.value.trim()) lines.push(`- Notes: ${fNote.value.trim()}`);
+        }
+        lines.push(`- Submitted by: ${fullName(state.meId)}`);
+        return lines.join("\n");
+      };
+
+      const updatePreview = () => {
+        previewPre.textContent = buildMsg();
+      };
+      [fFirst, fMiddle, fLast, fMaiden, fBranch, fSex, fBorn, fBirthPlace, fResidence, fDied, fRel, fNote].forEach((node) => {
+        node.addEventListener("input", updatePreview);
+        node.addEventListener("change", updatePreview);
+      });
+      updatePreview();
+
+      const actionRow = el("div", "flex flex-wrap items-center justify-between gap-2 pt-1");
+      const status = el("span", "text-xs font-medium", "Copy this message and text it to Kareena.");
+      status.style.color = "var(--muted)";
+      const copyBtn = el("button", "px-4 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90", "Copy update message");
+      copyBtn.type = "button";
+      copyBtn.style.background = "var(--accent)";
+      copyBtn.style.color = "var(--accent-fg)";
+      copyBtn.addEventListener("click", async () => {
+        const msg = buildMsg();
+        try {
+          await navigator.clipboard.writeText(msg);
+          status.textContent = "Copied! Paste it into a text or WhatsApp.";
+          copyBtn.textContent = "Copied ✓";
+          setTimeout(() => { copyBtn.textContent = "Copy update message"; }, 2500);
+        } catch {
+          status.textContent = "Copy blocked — highlight and copy the preview above.";
+        }
+      });
+      actionRow.appendChild(status);
+      actionRow.appendChild(copyBtn);
+      previewBox.appendChild(actionRow);
+
+      form.appendChild(previewBox);
+      root.appendChild(form);
+    }
+
     function openSuggestModal(id) {
-      suggestTargetId = id;
-      $("suggest-person-label").textContent = `About: ${fullName(id)}`;
-      $("suggest-text").value = "";
-      $("suggest-status").textContent = "Copy and text it to Kareena!";
-      $("suggest-copy").textContent = "Copy update message";
-      $("suggest-modal").hidden = false;
-      setTimeout(() => $("suggest-text").focus(), 20);
+      openSuggestPage(id);
     }
     function closeSuggestModal() {
       $("suggest-modal").hidden = true;
@@ -3014,6 +3313,16 @@
       if (personBtn) {
         const insidePanel = Boolean(personBtn.closest("#detail-panel"));
         selectPerson(personBtn.dataset.personId, { openSheet: !insidePanel });
+        return;
+      }
+      // Clicking outside a person card, profile panel, modal, or control clears the visual highlight
+      if (
+        state.highlightActive &&
+        !e.target.closest("#detail-panel, #whoami-modal, button, a, input, select, textarea, label, .h-node-badge")
+      ) {
+        state.highlightActive = false;
+        document.querySelectorAll(".card-selected").forEach((n) => n.classList.remove("card-selected"));
+        document.querySelectorAll(".row-selected").forEach((n) => n.classList.remove("row-selected"));
       }
     });
 
@@ -3021,6 +3330,7 @@
     $("mode-tree").addEventListener("click", () => setMode("tree"));
     $("mode-pathfinder").addEventListener("click", () => setMode("pathfinder"));
     $("mode-insights").addEventListener("click", () => setMode("insights"));
+    $("mode-suggest").addEventListener("click", () => setMode("suggest"));
 
     $("toggle-removed").addEventListener("change", (e) => {
       state.showRemoved = e.target.checked;
